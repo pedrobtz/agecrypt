@@ -28,8 +28,9 @@ jobs:
       # say "out of memory" or, via strerror(ENOMEM), "Cannot allocate
       # memory". R's say "cannot allocate", "memory exhausted", "reason
       # 'Out of memory'" (regex compiler), "allocation of file connection
-      # failed", "allocation failed in R_tmpnam2", R_Calloc's "could not allocate", and Rscript's shell front
-      # end "xmalloc: out of virtual memory".
+      # failed", "allocation failed in R_tmpnam2", R_Calloc's "could not
+      # allocate memory", and Rscript's shell front end "xmalloc: out of
+      # virtual memory".
       expect-pattern: "out of memory|Out of memory|[Cc]annot allocate|could not allocate|memory exhausted|allocation of file connection failed|allocation failed in R_tmpnam2|out of virtual memory"
       # A failure that reached agecrypt surfaces as an agecrypt condition,
       # whose call trace ends in age_abort.
