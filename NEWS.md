@@ -21,6 +21,13 @@
   empty last line is now refused instead of decrypted. Found by running the
   complete C2SP age test suite (#52).
 
+* Whitespace around ASCII armor is now accepted and refused as the reference
+  `age` implementation does: before the BEGIN line only whole lines of
+  whitespace, at most 1024 bytes; after the END line fewer than 1024 bytes;
+  vertical tab and form feed count as whitespace. A character ciphertext no
+  longer gets a newline appended, which made the text functions refuse
+  armor that the raw and file functions accepted (#62).
+
 * Encryption no longer alters plaintext that looks like age armor. A raw
   vector, string or file that was itself an ASCII-armored age file (or began
   with its BEGIN line) was de-armored before it was encrypted, so decryption

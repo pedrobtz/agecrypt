@@ -113,3 +113,51 @@ test_that("age_pubkey agrees with age-keygen -y on fresh reference keys", {
     )
   }
 })
+
+test_that("armor whitespace is accepted and refused as reference age does (#62)", {
+  skip_unless_reference_age()
+  # Go age only: rage bounds armor whitespace differently (no leading
+  # whitespace, unlimited trailing), and agecrypt follows age.
+  skip_if_not(nzchar(Sys.which("age")), "Go age not on PATH")
+  ver <- regmatches(
+    run_age("age", "--version")[1],
+    regexpr("[0-9]+[.][0-9]+[.][0-9]+", run_age("age", "--version")[1])
+  )
+  rec <- readLines(test_path("fixtures", "interop", "key.pub"))
+  id <- age_identity(interop_key)
+  pt <- charToRaw("whitespace interop")
+  ct <- rawToChar(age_encrypt_raw(pt, recipients = rec, armor = TRUE))
+  cases <- list(
+    "trailing 1023" = paste0(ct, strrep(" ", 1023L)),
+    "trailing 1024" = paste0(ct, strrep(" ", 1024L)),
+    "trailing \\v \\f" = paste0(ct, "\v\f\r\n"),
+    "trailing junk" = paste0(ct, " x"),
+    "space before BEGIN, same line" = paste0(" ", ct)
+  )
+  # Before 1.4.0 the CLI took input as armor only when BEGIN is its first
+  # byte, so leading whitespace lines, which its armor reader (and the C2SP
+  # testkit) accept, reached the binary parser. Compare them from 1.4.0.
+  if (length(ver) == 1L && numeric_version(ver) >= "1.4.0") {
+    cases <- c(
+      cases,
+      list(
+        "leading 1024" = paste0(strrep(" ", 1023L), "\n", ct),
+        "leading 1025" = paste0(strrep(" ", 1024L), "\n", ct),
+        "leading CRLF 1024" = paste0(strrep(" ", 1023L), "\r\n", ct),
+        "leading \\v \\f" = paste0("\v\f\n", ct)
+      )
+    )
+  }
+  decrypts <- function(f) {
+    tryCatch(identical(f(), pt), error = function(e) FALSE)
+  }
+  ours <- theirs <- logical(0)
+  for (nm in names(cases)) {
+    x <- charToRaw(cases[[nm]])
+    ours[nm] <- decrypts(function() age_decrypt_raw(x, identities = id))
+    theirs[nm] <- decrypts(function() age_decrypts(x, interop_key))
+  }
+  expect_identical(ours, theirs)
+  # both outcomes occur, so the comparison is not vacuous
+  expect_true(any(theirs) && !all(theirs))
+})

@@ -22,31 +22,65 @@ test_that("CRLF armor decrypts, on the raw and file paths", {
   }
 })
 
-test_that("whitespace around the armor is allowed up to 1024 bytes", {
+test_that("whitespace around the armor is bounded as reference age bounds it", {
+  # age 1.4.0 (armor/armor.go, #62): before BEGIN, whole lines of whitespace,
+  # at most 1024 bytes counted without the CR of a CRLF; after END, fewer than
+  # 1024 bytes. Whitespace is space, \t, \n, \v, \f and \r.
   p <- new_pair()
   pt <- charToRaw("whitespace")
   ct <- armor_text(age_encrypt_raw(pt, recipients = p$rec, armor = TRUE))
-  ws <- function(k) strrep(" ", k)
-  for (k in c(0L, 1L, 1023L, 1024L)) {
-    expect_identical(
-      age_decrypt_raw(charToRaw(paste0(ws(k), ct)), identities = p$id),
-      pt,
-      info = paste("leading", k)
-    )
-    expect_identical(
-      age_decrypt_raw(charToRaw(paste0(ct, ws(k))), identities = p$id),
-      pt,
-      info = paste("trailing", k)
+  ok <- function(x) {
+    expect_identical(age_decrypt_raw(charToRaw(x), identities = p$id), pt)
+  }
+  bad <- function(x) {
+    expect_error(
+      age_decrypt_raw(charToRaw(x), identities = p$id),
+      class = "age_error_decrypt"
     )
   }
-  expect_error(
-    age_decrypt_raw(charToRaw(paste0(ws(1025L), ct)), identities = p$id),
-    class = "age_error_decrypt"
+  # leading: one line of k counted bytes, LF and CRLF (the CR is not counted)
+  for (k in c(1L, 2L, 1023L, 1024L)) {
+    ok(paste0(strrep(" ", k - 1L), "\n", ct))
+    ok(paste0(strrep(" ", k - 1L), "\r\n", ct))
+  }
+  bad(paste0(strrep(" ", 1024L), "\n", ct))
+  bad(paste0(strrep(" ", 1024L), "\r\n", ct))
+  # the same count spread over many lines
+  ok(paste0(strrep(" \t\n", 341L), "\n", ct)) # 341 * 3 + 1 = 1024
+  bad(paste0(strrep(" \t\n", 341L), " \n", ct)) # 1025
+  # whitespace before BEGIN on its own line is not armor
+  for (ws in c(" ", "\t", "\n ", "\n\t")) {
+    bad(paste0(ws, ct))
+  }
+  # trailing, after the END line's newline
+  for (k in c(0L, 1L, 1023L)) {
+    ok(paste0(ct, strrep(" ", k)))
+  }
+  bad(paste0(ct, strrep(" ", 1024L)))
+  bad(paste0(ct, strrep(" ", 1025L)))
+  # \v and \f are whitespace on either side; a non-breaking space is not
+  for (ws in c("\v", "\f", "\v\f\r")) {
+    ok(paste0(ws, "\n", ct, ws))
+  }
+  bad(paste0("\u00a0\n", ct))
+  bad(paste0(ct, "\u00a0"))
+})
+
+test_that("character input gets no newline appended (#62)", {
+  # 1023 trailing spaces are allowed; an appended newline would make 1024
+  p <- new_pair()
+  ct <- age_encrypt_text("tail", recipients = p$rec)
+  expect_identical(
+    age_decrypt_text(paste0(ct, strrep(" ", 1023L)), p$id),
+    "tail"
   )
-  expect_error(
-    age_decrypt_raw(charToRaw(paste0(ct, ws(1025L))), identities = p$id),
-    class = "age_error_decrypt"
+  expect_identical(
+    age_decrypt_raw(paste0(ct, strrep(" ", 1023L)), identities = p$id),
+    charToRaw("tail")
   )
+  # readLines() output, without a final newline, still decrypts
+  lines <- strsplit(sub("\n$", "", ct), "\n", fixed = TRUE)[[1]]
+  expect_identical(age_decrypt_raw(lines, identities = p$id), charToRaw("tail"))
 })
 
 test_that("the END line may lack its newline but nothing may follow it", {
