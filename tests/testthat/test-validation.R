@@ -124,8 +124,7 @@ test_that("identity methods: format, print-when-freed, free type check", {
 # R validates before C sees an argument, and C repeats most of those checks
 # with the same condition class. A class-only assertion therefore passes even
 # if the R guard is gone, so each guard's own message is pinned here (#57).
-# Paths are replaced by their basename to keep the snapshots stable.
-scrub_paths <- function(x) gsub("/\\S*/([^/ ]+)", "<tmp>/\\1", x)
+# The temporary directory is replaced by <tmp> to keep the snapshots stable.
 
 test_that("R guards report their own messages (#57)", {
   p <- new_pair()
@@ -148,8 +147,12 @@ test_that("R guards report their own messages (#57)", {
   writeBin(as.raw(1), input)
   existing <- file.path(dir, "taken.age")
   writeBin(as.raw(1), existing)
-  expect_snapshot(error = TRUE, transform = scrub_paths, {
-    age_encrypt_file(input, output = existing, recipients = p$rec)
-    age_keygen(existing)
-  })
+  expect_snapshot(
+    error = TRUE,
+    transform = function(x) gsub(dir, "<tmp>", x, fixed = TRUE),
+    {
+      age_encrypt_file(input, output = existing, recipients = p$rec)
+      age_keygen(existing)
+    }
+  )
 })
