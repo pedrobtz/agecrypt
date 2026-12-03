@@ -36,8 +36,8 @@ vendor-YYYY-MM-DD     immutable package snapshot tag
 
 ```text
 Repository:    git@github.com:pedrobtz/agec.git
-Reference:     vendor-2026-09-30
-Commit:        0b9532bd0133873947f3c2aa14b5198cf028ca41
+Reference:     vendor-2026-12-03
+Commit:        194e91a9962c2550485586d4553e566ac5aeca4a
 Upstream base: 85ace80cc4137095ca204eba5e099be4e978d889
                (SourceHut 1.0.0)
 ```
@@ -104,8 +104,8 @@ randomness, memory I/O, and file helpers.
 For the currently recorded snapshot, the command is:
 
 ```sh
-tools/update-vendored-agec.sh vendor-2026-09-30 \
-  0b9532bd0133873947f3c2aa14b5198cf028ca41
+tools/update-vendored-agec.sh vendor-2026-12-03 \
+  194e91a9962c2550485586d4553e566ac5aeca4a
 ```
 
 ### 4. Reapply package-only changes

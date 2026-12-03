@@ -9,16 +9,27 @@
 
 const char armorfirst[36] = "-----BEGIN AGE ENCRYPTED FILE-----\n";
 const char armorlast[34]  = "-----END AGE ENCRYPTED FILE-----\n";
-/* compile-time check: the armor probe must fit in one read buffer */
-typedef char armorfirst_fits_iobuf[(sizeof(armorfirst) - 1 < IOBUFSIZE) ? 1 : -1];
+/*
+ * Armor layout limits, as the age spec and the reference implementation set
+ * them: body lines hold at most ALINECOLS base64 characters, a line may end in
+ * LF or CRLF, and up to AWHITEMAX bytes of whitespace may precede the
+ * BEGIN line and follow the END line.
+ */
+#define ALINECOLS 64
+#define AWHITEMAX 1024
+/* compile-time check: the probe (whitespace plus BEGIN line) fits the buffers */
+typedef char armorprobe_fits[(AWHITEMAX + sizeof(armorfirst) + 1 <= IOABUFREADSIZE &&
+	IOABUFREADSIZE <= IOBUFSIZE) ? 1 : -1];
 
 static ssize awrite(Obuf *b, void *buf, usize nbytes);
 static ssize aflush(Obuf *b);
 static void recappend(Ibuf *b, void *buf, usize len);
 static ssize readall(int fd, void *buf, usize nbytes, int *eof);
 static int isarmor(Ibuf *b);
-static int endcheck(uchar *buf, usize len, int *endpos);
-static int endskip(int fd, int endpos);
+static int awhite(uchar c);
+static int afill(Ibuf *b);
+static int aline(Ibuf *b, uchar *line, usize *len);
+static int atrail(Ibuf *b);
 static ssize aread(Ibuf *b, void *buf, usize nbytes);
 
 ssize
@@ -114,30 +125,51 @@ readall(int fd, void *buf, usize nbytes, int *eof)
 	return total;
 }
 
+/*
+ * Probe the start of the input. Reads up to IOABUFREADSIZE bytes into b->buf.
+ * If they are optional whitespace followed by the BEGIN line (LF or CRLF),
+ * the input is armored: the bytes after the BEGIN line move to the armor
+ * buffer and b->buf is emptied. Otherwise they stay in b->buf as binary input.
+ */
 static int
 isarmor(Ibuf *b)
 {
 	ssize nr;
+	usize i, hl, rest;
+	int eof = 0;
 
-	nr = readall(b->fd, b->buf, sizeof(armorfirst) - 1, &b->eof);
+	nr = readall(b->fd, b->buf, IOABUFREADSIZE, &eof);
 	if(nr == -1)
 		return -1;
 	b->size = nr;
-	if((usize)nr < sizeof(armorfirst) - 1)
+	b->eof = eof;
+	for(i = 0; i < (usize)nr && i < AWHITEMAX && awhite(b->buf[i]); i++)
+		;
+	hl = sizeof(armorfirst) - 2;            /* BEGIN line without its \n */
+	if((usize)nr - i < hl + 1 || memcmp(b->buf + i, armorfirst, hl) != 0)
 		return 0;
-	if(memcmp(armorfirst, b->buf, sizeof(armorfirst) - 1) == 0) {
-		b->size = 0;
-		return 1;
-	} else {
+	i += hl;
+	if(b->buf[i] == '\r' && i + 1 < (usize)nr)
+		i++;
+	if(b->buf[i] != '\n')
 		return 0;
-	}
+	i++;
+	rest = (usize)nr - i;
+	memmove(b->abuf, b->buf + i, rest);
+	b->acur = 0;
+	b->asize = rest;
+	b->aeof = eof;
+	b->size = b->cur = 0;
+	b->eof = 0;
+	return 1;
 }
 
 void
 ibinit(Ibuf *b, int fd)
 {
 	b->size = b->cur = 0;
-	b->asize = b->acur = b->aendpos = 0;
+	b->asize = b->acur = 0;
+	b->aeof = b->adone = b->alast = b->alines = 0;
 	b->eof = 0;
 	b->fd = fd;
 	b->recording = 1;
@@ -203,116 +235,130 @@ bread(Ibuf *b, void *buf, usize nbytes)
 	return orig - nbytes;
 }
 
-/*
- * Checks for the PEM ending line.
- * Return value is:
- *   1 if the ending line fully resides in the buf
- *   0 if there is no ending line in the buf, or it's partial
- *  -1 for the format error
- * endpos must point to the size of the ending line part that
- * has already been read (zero if has not). The value is
- * updated if the ending line is partial.
- */
 static int
-endcheck(uchar *buf, usize len, int *endpos)
+awhite(uchar c)
 {
-	usize start;
-	const char *p, *q;
-
-	if(len - *endpos < sizeof(armorlast) - 1)
-		return -1;
-	start = len - *endpos - (sizeof(armorlast) - 1);
-	p = (char *)buf + start;
-	q = armorlast + *endpos;
-
-	if(*p != *q && *endpos == 0) {
-		while(p < (char *)buf + len) {
-			if(*p == '-')
-				break;
-			p++;
-		}
-		return 0;
-	}
-	while(p <= (char *)buf + len) {
-		if(q == armorlast + (sizeof(armorlast) - 1)) /* end */
-			return (p == (char *)buf + len) ? 1 : -1;
-		if(*p != *q)
-			return -1;
-		p++, q++;
-		(*endpos)++;
-	}
-	return 0;
+	return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 }
 
+/* Refill the raw armor buffer. 1 if bytes are available, 0 at EOF, -1 error. */
 static int
-endskip(int fd, int endpos)
+afill(Ibuf *b)
 {
-	uchar buf[sizeof(armorlast)];
-	ssize nr, nr2;
-	int eof;
+	ssize nr;
 
-	nr = readall(fd, buf, sizeof(armorlast) - endpos, &eof);
+	if(b->acur < b->asize)
+		return 1;
+	if(b->aeof)
+		return 0;
+	nr = readall(b->fd, b->abuf, sizeof(b->abuf), &b->aeof);
 	if(nr == -1)
 		return -1;
-	if(nr < (ssize)(sizeof(armorlast) - 1) - endpos)
-		return -2;
-	if(memcmp(buf, armorlast + endpos, (sizeof(armorlast)-1) - endpos) != 0)
-		return -2;
-	nr2 = ageread(fd, buf, 1);
-	if(nr2 == -1)
-		return -1;
-	if(nr2 > 0)
-		return -2;
-	return nr;
+	b->acur = 0;
+	b->asize = nr;
+	return nr > 0;
 }
 
+/*
+ * Read one armor line into `line`, without its LF or CRLF.
+ * Returns 1 for a line ended by LF, 2 for a final line ended by EOF,
+ * 0 at EOF with nothing read, -1 on a read error and -2 for a line longer
+ * than ALINECOLS characters.
+ */
+static int
+aline(Ibuf *b, uchar *line, usize *len)
+{
+	usize n = 0;
+	int r;
+	uchar c;
+
+	for(;;) {
+		r = afill(b);
+		if(r == -1)
+			return -1;
+		if(r == 0) {
+			if(n == 0)
+				return 0;
+			break;
+		}
+		c = b->abuf[b->acur++];
+		if(c == '\n') {
+			r = 1;
+			break;
+		}
+		if(n == ALINECOLS + 1)          /* room for a trailing \r */
+			return -2;
+		line[n++] = c;
+	}
+	if(n > 0 && line[n - 1] == '\r')
+		n--;
+	if(n > ALINECOLS)
+		return -2;
+	*len = n;
+	return r == 1 ? 1 : 2;
+}
+
+/* After the END line: at most AWHITEMAX whitespace bytes, then EOF. */
+static int
+atrail(Ibuf *b)
+{
+	usize n = 0;
+	int r;
+
+	for(;;) {
+		r = afill(b);
+		if(r == -1)
+			return -1;
+		if(r == 0)
+			return 0;
+		if(!awhite(b->abuf[b->acur++]) || ++n > AWHITEMAX)
+			return -2;
+	}
+}
+
+/*
+ * Decode armored input into `buf`, a body line at a time. Every body line
+ * but the last holds exactly ALINECOLS characters; the last is shorter or
+ * full, never empty, and is the only one that may carry padding. The END
+ * line follows it, then only whitespace. Returns the bytes decoded, 0 once
+ * the END line has been read, -1 on a read error and -2 on a format error.
+ */
 static ssize
 aread(Ibuf *b, void *buf, usize nbytes)
 {
-	uchar raw[IOABUFREADSIZE];
-	usize rest, c, outlen, orig = nbytes;
-	ssize nr;
-	int ok, end, eof;
+	uchar line[ALINECOLS + 2];
+	usize len, outlen, out = 0;
+	usize endlen = sizeof(armorlast) - 2;    /* END line without its \n */
+	int r;
 
-	while(nbytes > 0) {
-		if(b->acur == b->asize)
-			b->acur = b->asize = 0;
-		if(b->asize == 0) {
-			nr = readall(b->fd, raw, sizeof(raw), &eof);
-			if(nr == -1)
-				return -1;
-			if(nr == 0) {
-				if(b->aendpos == 0)
-					return -2;
-				return orig - nbytes;
+	while(!b->adone && nbytes - out >= ALINECOLS / 4 * 3) {
+		r = aline(b, line, &len);
+		if(r < 0)
+			return r;
+		if(r == 0)
+			return -2;                  /* no END line */
+		if(len == endlen && memcmp(line, armorlast, endlen) == 0) {
+			if(b->alines == 0)
+				return -2;          /* no body */
+			if(r == 1) {
+				r = atrail(b);
+				if(r < 0)
+					return r;
 			}
-			end = endcheck(raw, nr, &b->aendpos);
-			if(end == -1)
-				return -2;
-			ok = base64decode(raw, b->abuf, nr - b->aendpos,
-					&outlen, 1);
-			if(!ok)
-				return -2;
-			b->asize = outlen;
-			if(end == 0 && b->aendpos > 0) {   /* partial */
-				endskip(b->fd, b->aendpos);
-			} else if(end == 1) {   /* full */
-				/* it must be the last block */
-				nr = ageread(b->fd, raw, 1);
-				if(nr == -1)
-					return -1;
-				if(nr != 0)
-					return -2;
-			}
+			b->adone = 1;
+			break;
 		}
-		rest = b->asize - b->acur;
-		c = (rest > nbytes) ? nbytes : rest;
-		memcpy(buf, b->abuf + b->acur, c);
-		b->acur += c;
-		buf = (uchar *)buf + c;
-		nbytes -= c;
+		if(r == 2 || b->alast || len == 0 || len % 4 != 0)
+			return -2;
+		if(len < ALINECOLS || line[len - 1] == '=')
+			b->alast = 1;               /* must be the last body line */
+		line[len] = '\n';              /* base64decode() wants the newline */
+		if(!base64decode(line, (uchar *)buf + out, len + 1, &outlen, 1))
+			return -2;
+		out += outlen;
+		b->alines++;
 	}
-	return orig - nbytes;
+	return out;
 }
 
 ssize

@@ -6,6 +6,14 @@
   memory when R fails to allocate the identity object. The object is now
   allocated before any key is parsed (#49).
 
+## Bug fixes
+
+* ASCII-armored ciphertext is now read as the age specification allows. Files
+  with CRLF line endings, whitespace before or after the armor, or no newline
+  after the END line no longer fail to decrypt, and an armored file with an
+  empty last line is now refused instead of decrypted. Found by running the
+  complete C2SP age test suite (#52).
+
 # agecrypt 0.1.1
 
 ## Bug fixes

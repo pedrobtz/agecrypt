@@ -179,6 +179,6 @@ transitive third-party code in `src/agec/crypto/`. Do not edit them
 opportunistically. Put upstreamable fixes on `fix/*` branches in
 [`pedrobtz/agec`](https://github.com/pedrobtz/agec), import an immutable
 `vendor-YYYY-MM-DD` tag, and record all provenance and `[package-only]`
-changes in `inst/COPYRIGHTS`. The current snapshot is `vendor-2026-09-30`
+changes in `inst/COPYRIGHTS`. The current snapshot is `vendor-2026-12-03`
 on SourceHut 1.0.0; the update procedure is in
 [vendoring-agec.md](.agents/vendoring-agec.md).

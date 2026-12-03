@@ -58,7 +58,7 @@ One row per boundary the package crosses. An oracle knows the answer:
 | age v1 decrypt, scrypt passphrase         | C2SP CCTV scrypt vectors, including a bad tag and work factor 23                            | tests/testthat/test-vectors.R                                      |
 | ASCII armor decode                        | C2SP CCTV armor vectors; reference `age -a` ciphertexts                                     | tests/testthat/test-vectors.R, tests/testthat/test-interop-fixtures.R |
 | age v1 header, payload and armor (every testkit vector) | the complete C2SP CCTV age testkit at a pinned commit: expected outcome and payload SHA-256 | tests/testthat/test-testkit.R |
-| ASCII armor variants (CRLF, outer whitespace, no final EOL, empty last line) | C2SP testkit `armor_*` vectors; four disagree today | gap #52 |
+| ASCII armor variants (CRLF, outer whitespace, no final EOL, empty last line) | C2SP testkit `armor_*` vectors, and variants of agecrypt's own armor with a known plaintext | tests/testthat/test-testkit.R, tests/testthat/test-armor.R |
 | age v1 encrypt, X25519, binary and armor | reference `age` decrypts agecrypt output across the 8, 12 and 64 KiB edges, raw and file paths, two recipients | tests/testthat/test-interop-live.R (platforms.yaml installs `age`) |
 | age v1 encrypt, scrypt passphrase         | round trip only; no independent implementation decrypts agecrypt output                     | gap #38                                                          |
 | identity key file read                    | reference `age-keygen` key file decrypts reference ciphertext                               | tests/testthat/test-interop-fixtures.R                             |
@@ -93,5 +93,7 @@ One row per limit the package enforces. "Straddled by" is the test of
 | scrypt work factor `log_n` 2..22, R and C | log2 of N | tests/testthat/test-passphrase.R (R: 1, 2, 23), tests/testthat/test-binding-hardening.R (C: 0 to 3, 8, 23); accepting 22 costs 4 GiB, so the 23 reject stands in |
 | key file size `KEYFILE_MAX` (1 MiB) | file bytes | tests/testthat/test-binding-hardening.R (1048575 accepted, 1048576 and 1048577 refused) |
 | stanza body line length (64 columns) | base64 characters | tests/testthat/test-testkit.R (testkit stanza and armor line vectors) |
+| armor whitespace before BEGIN and after END (`AWHITEMAX`, 1024) | bytes | tests/testthat/test-armor.R (0, 1, 1023, 1024 accepted; 1025 refused; leading and trailing) |
+| armor read buffer (`IOABUFREADSIZE`, 8190) | raw armor bytes | tests/testthat/test-armor.R (END line straddling each read, LF and CRLF, intact and corrupted) |
 | in-memory stream table `MEMFD_MAX` (8)         | concurrent streams        | n/a: one operation at a time uses at most two slots; tests/testthat/test-binding-hardening.R checks slots are released on error |
 <!-- markdownlint-enable MD013 -->

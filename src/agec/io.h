@@ -30,7 +30,8 @@ struct Ibuf {
 	const char *recfail;
 	usize cur, size;
 	usize acur, asize;
-	int aendpos;
+	int aeof, adone, alast;
+	usize alines;
 	uchar buf[IOBUFSIZE];
 	uchar abuf[IOABUFREADSIZE];
 	Record rec;

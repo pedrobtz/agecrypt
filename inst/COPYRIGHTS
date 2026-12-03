@@ -22,8 +22,8 @@ encryption format.
     Upstream base:      https://git.sr.ht/~min/agec
                         commit 85ace80cc4137095ca204eba5e099be4e978d889
                         (git describe: 1.0.0-0-g85ace80, dated 2026-08-30)
-    Vendored snapshot:  https://github.com/pedrobtz/agec, tag vendor-2026-09-30
-                        commit 0b9532bd0133873947f3c2aa14b5198cf028ca41 -- the
+    Vendored snapshot:  https://github.com/pedrobtz/agec, tag vendor-2026-12-03
+                        commit 194e91a9962c2550485586d4553e566ac5aeca4a -- the
                         upstream base above plus the fixes marked
                         "[in snapshot]" below.
 
@@ -50,7 +50,7 @@ Local modifications to the vendored agec sources
 ------------------------------------------------
 
 These fall into two groups. The fixes marked [in snapshot] are committed in the
-vendored snapshot (tag vendor-2026-09-30); each lives on its own fix/* branch
+vendored snapshot (tag vendor-2026-12-03); each lives on its own fix/* branch
 of the agec fork and is upstreamable. The ones marked [package-only] are
 applied to src/agec/ in this package on top of that snapshot, and are marked
 with a comment at the site in the source.
@@ -64,6 +64,12 @@ with a comment at the site in the source.
       - [in snapshot] isarmor(): the armor-probe size check is a compile-time
         check rather than an assert(), and common.h no longer includes
         <assert.h>, so compiled code cannot call abort().
+      - [in snapshot] isarmor()/aread(): the armor reader works line by line,
+        as the age spec allows: LF or CRLF line endings, up to 1024 bytes of
+        whitespace around the armor, an END line that may end the input, and
+        an empty last body line refused. Upstream rejected the C2SP testkit's
+        armor_crlf, armor_no_eol and armor_whitespace_outside vectors and
+        accepted armor_empty_last_line (fix/armor-lines, agecrypt #52).
   * src/agec/parse.c
       - [in snapshot] skipargbody(): check a stanza body line's length before
         storing the next character. Upstream wrote a 65th character one byte

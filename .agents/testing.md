@@ -32,6 +32,7 @@ Use `devtools::test(filter = "<name>")` for a focused
 | `test-interop-fixtures.R` | Reference `age`/`rage` compatibility |
 | `test-vectors.R` | Curated C2SP CCTV vectors |
 | `test-testkit.R` | The complete C2SP CCTV age testkit |
+| `test-armor.R` | Armor reader edges: CRLF, whitespace limit, END line across reads |
 | `test-interop-live.R` | Reference `age` reading agecrypt ciphertext and key files |
 | `test-native-safety.R` | Native cleanup and prohibited behavior |
 
