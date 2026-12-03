@@ -36,9 +36,9 @@ jobs:
     uses: pedrobtz/r-actions/.github/workflows/valgrind.yml@v1
     with:
       suppressions: tools/valgrind.supp
-      # r-actions' default plus --show-leak-kinds, so an indirect leak prints
-      # its allocation stack instead of a bare total (#31).
-      valgrind-opts: "--leak-check=full --show-leak-kinds=definite,indirect --track-origins=yes --num-callers=30"
+      # r-actions' default plus --show-leak-kinds, so an indirect or possible
+      # leak prints its allocation stack instead of a bare total (#31).
+      valgrind-opts: "--leak-check=full --show-leak-kinds=definite,indirect,possible --track-origins=yes --num-callers=30"
       profile: auto
 
   lto:
