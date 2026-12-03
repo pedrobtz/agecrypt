@@ -11,6 +11,7 @@ agents. This directory contains the detailed references linked from it.
 | [package-design.md](package-design.md) | Changing the public API, supported features, defaults, or roadmap |
 | [conventions.md](conventions.md) | Editing R or C code, documentation, build files, or vendored sources |
 | [testing.md](testing.md) | Adding coverage, regenerating fixtures, testing interoperability, or fuzzing |
+| [assurance.md](assurance.md) | Adding a boundary, long-lived object or limit, or closing an `assurance` gap |
 | [release-process.md](release-process.md) | Preparing checks, CRAN metadata, or a release |
 | [vendoring-agec.md](vendoring-agec.md) | Updating `src/agec/` or working with the `pedrobtz/agec` mirror |
 | [decisions/](decisions/README.md) | Reviewing the rationale behind durable architecture and API choices |

@@ -38,6 +38,7 @@ The detailed agent documentation is indexed in
 - [Package design](.agents/package-design.md)
 - [Development conventions](.agents/conventions.md)
 - [Testing](.agents/testing.md)
+- [Assurance](.agents/assurance.md)
 - [Release process](.agents/release-process.md)
 - [Vendoring agec](.agents/vendoring-agec.md)
 - [Architecture decisions](.agents/decisions/README.md)
@@ -159,6 +160,9 @@ package-owned files and the Makevars layout.
 - `pkgdown.yaml` is r-lib's example workflow, not an r-actions caller.
 - Valgrind suppressions in `tools/valgrind.supp` cover only leaks in
   third-party libraries loaded by the test suite, never agecrypt's own code.
+- `assurance.yaml` calls r-actions' `assurance.yml`, which holds
+  [`.agents/assurance.md`](.agents/assurance.md) to the shared standard. Every
+  open gap there has an `assurance` issue.
 
 ## Vendored native code
 

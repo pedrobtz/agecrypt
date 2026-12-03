@@ -18,6 +18,7 @@ Detailed agent documentation is indexed in
 - [Package design](.agents/package-design.md)
 - [Development conventions](.agents/conventions.md)
 - [Testing](.agents/testing.md)
+- [Assurance](.agents/assurance.md)
 - [Release process](.agents/release-process.md)
 - [Vendoring agec](.agents/vendoring-agec.md)
 - [Architecture decisions](.agents/decisions/README.md)
