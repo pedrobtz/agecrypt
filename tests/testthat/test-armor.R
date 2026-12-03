@@ -1,8 +1,8 @@
-# The armor reader's own edges, beyond the testkit's armor_* vectors: LF and
-# CRLF line endings, the whitespace allowance on either side (AWHITEMAX, 1024
-# bytes), the END line straddling the 8190-byte read buffer, and body lines in
-# the wrong place. Each variant is built from agecrypt's own armored output,
-# so the expected plaintext is known.
+# The armor reader's own edges (#52), beyond the testkit's armor_* vectors:
+# LF and CRLF line endings, the whitespace allowance on either side (AWHITEMAX,
+# 1024 bytes), the END line straddling the 8190-byte read buffer, and body
+# lines in the wrong place. Each variant is built from agecrypt's own armored
+# output, so the expected plaintext is known.
 
 test_that("CRLF armor decrypts, on the raw and file paths", {
   p <- new_pair()
@@ -136,4 +136,97 @@ test_that("body lines out of place are rejected", {
       info = nm
     )
   }
+})
+
+test_that("a padded line before the last body line is rejected (#58)", {
+  p <- new_pair()
+  pt <- as.raw(seq_len(300L) %% 251L)
+  ct <- age_encrypt_raw(pt, recipients = p$rec)
+  # 47 bytes encode to exactly 64 columns ending in "=": a full-width line
+  # that is nevertheless padded, so it must be the last one.
+  first <- b64(ct[1:47])
+  expect_identical(nchar(first), 64L)
+  expect_match(first, "=$")
+  rest <- wrap64(b64(ct[-(1:47)]))
+  # sanity: the same bytes, canonically armored, decrypt
+  expect_identical(
+    age_decrypt_raw(armor_lines(wrap64(b64(ct))), identities = p$id),
+    pt
+  )
+  bad <- armor_lines(c(first, rest))
+  expect_error(
+    age_decrypt_raw(bad, identities = p$id),
+    class = "age_error_decrypt"
+  )
+  f <- withr::local_tempfile()
+  writeBin(bad, f)
+  out <- withr::local_tempfile()
+  expect_error(
+    age_decrypt_file(f, output = out, identities = p$id),
+    class = "age_error_decrypt"
+  )
+  expect_false(file.exists(out))
+})
+
+test_that("an armor error just after a decoded refill fails cleanly (#54)", {
+  # The armor reader hands back 170 lines (8160 decoded bytes) per refill.
+  # When a STREAM chunk ends exactly on such an edge, the next refill comes
+  # from bpeek() (the end-of-payload probe), which once took the reader's
+  # format-error status for a buffer size and read 64 KiB past the buffer.
+  # 13 X25519 recipients give a 70 + 98 * 13 = 1344-byte header; with the
+  # 16-byte nonce, chunk 25 then ends at decoded offset 1344 + 16 + 25 * 65552,
+  # a multiple of 8160.
+  id <- age_keygen()
+  recs <- c(
+    age_pubkey(id),
+    vapply(1:12, function(i) age_pubkey(age_keygen()), "")
+  )
+  pt <- as.raw(seq_len(25L * 65536L + 5000L) %% 251L)
+  ct <- age_encrypt_raw(pt, recipients = recs)
+  # the header ends with "\n--- " + 43-character MAC + "\n"
+  hdr_len <- grepRaw("\n--- ", ct[1:4096], fixed = TRUE) + 48L
+  expect_identical(hdr_len, 1344L)
+  edge <- hdr_len + 16L + 25L * 65552L
+  expect_identical(edge %% 8160L, 0L)
+  body <- wrap64(b64(ct))
+  at <- edge %/% 48L # body lines before the edge
+  cases <- list(
+    "bad line after the edge" = replace(body, at + 2L, "!!!!"),
+    "truncated after the edge" = body[seq_len(at + 3L)]
+  )
+  # The message is asserted, not only the class: without the fix and outside
+  # ASan the over-read usually lands on stack bytes that then fail the payload
+  # MAC, raising the same class. "armor format error" proves the armor reader
+  # refused.
+  for (nm in names(cases)) {
+    x <- if (grepl("truncated", nm)) {
+      charToRaw(paste0(
+        "-----BEGIN AGE ENCRYPTED FILE-----\n",
+        paste(cases[[nm]], collapse = "\n"),
+        "\n"
+      ))
+    } else {
+      armor_lines(cases[[nm]])
+    }
+    expect_error(
+      age_decrypt_raw(x, identities = id),
+      "armor format error",
+      class = "age_error_decrypt",
+      info = nm
+    )
+    dir <- withr::local_tempdir()
+    f <- file.path(dir, "in.age")
+    writeBin(x, f)
+    out <- file.path(dir, "out.bin")
+    expect_error(
+      age_decrypt_file(f, output = out, identities = id),
+      "armor format error",
+      class = "age_error_decrypt",
+      info = nm
+    )
+    # nothing delivered: no output and no temp file beside it
+    expect_identical(list.files(dir), "in.age", info = nm)
+  }
+  # sanity: the untouched armor decrypts
+  expect_identical(age_decrypt_raw(armor_lines(body), identities = id), pt)
 })
