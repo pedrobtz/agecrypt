@@ -2,10 +2,6 @@
 # same-file rejection, atomic writes that preserve a pre-existing destination
 # on failure, and no leftover temp files.
 
-temp_siblings <- function(path) {
-  list.files(dirname(path), pattern = "\\.age-[0-9a-f]{16}$", full.names = TRUE)
-}
-
 test_that("generated key files are not world/group readable", {
   skip_on_os("windows") # POSIX permission bits only
   kf <- withr::local_tempfile()

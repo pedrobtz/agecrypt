@@ -141,3 +141,75 @@ test_that("armored round-trips across the output-buffer boundaries", {
     )
   }
 })
+
+test_that("raw round-trips straddle the 64 KiB STREAM chunk edge", {
+  p <- new_pair()
+  # 65536 is exactly one full chunk; the final-chunk flag moves at the edge.
+  for (n in c(65535L, 65536L, 65537L, 131071L, 131072L, 131073L)) {
+    pt <- as.raw(seq_len(n) %% 251L)
+    for (armor in c(FALSE, TRUE)) {
+      ct <- age_encrypt_raw(pt, recipients = p$rec, armor = armor)
+      expect_identical(
+        age_decrypt_raw(ct, identities = p$id),
+        pt,
+        info = paste("n =", n, "armor =", armor)
+      )
+    }
+  }
+})
+
+test_that("the file path straddles the 8 KiB buffer and 64 KiB chunk edges", {
+  p <- new_pair()
+  # The file APIs stream through fileio.c, not memio.c, so they get their own
+  # straddle. Each file ciphertext must also decrypt through the raw path, and
+  # each raw ciphertext through the file path: the two framings must agree.
+  sizes <- c(
+    8191L,
+    8192L,
+    8193L,
+    65535L,
+    65536L,
+    65537L,
+    65536L + 8192L,
+    131071L,
+    131072L,
+    131073L
+  )
+  for (n in sizes) {
+    pt <- as.raw(seq_len(n) %% 251L)
+    for (armor in c(FALSE, TRUE)) {
+      info <- paste("n =", n, "armor =", armor)
+      src <- withr::local_tempfile()
+      writeBin(pt, src)
+
+      enc <- age_encrypt_file(
+        src,
+        output = withr::local_tempfile(),
+        recipients = p$rec,
+        armor = armor
+      )
+      dec <- age_decrypt_file(
+        enc,
+        output = withr::local_tempfile(),
+        identities = p$id
+      )
+      expect_identical(file.size(dec), as.double(n), info = info)
+      expect_identical(readBin(dec, "raw", n + 1L), pt, info = info)
+      ct_file <- readBin(enc, "raw", file.size(enc))
+      expect_identical(
+        age_decrypt_raw(ct_file, identities = p$id),
+        pt,
+        info = info
+      )
+
+      raw_ct <- withr::local_tempfile()
+      writeBin(age_encrypt_raw(pt, recipients = p$rec, armor = armor), raw_ct)
+      dec2 <- age_decrypt_file(
+        raw_ct,
+        output = withr::local_tempfile(),
+        identities = p$id
+      )
+      expect_identical(readBin(dec2, "raw", n + 1L), pt, info = info)
+    }
+  }
+})

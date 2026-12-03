@@ -142,15 +142,28 @@ id_finalizer(SEXP ext)
 	R_ClearExternalPtr(ext);
 }
 
+/*
+ * Allocate the external pointer, with its finalizer, before any secret
+ * exists. R_MakeExternalPtr() and R_RegisterCFinalizerEx() allocate and can
+ * longjmp on failure; done after the keys were parsed, that longjmp would
+ * leak them unscrubbed. The caller keeps the result PROTECTed while it parses,
+ * then hands the keys over with id_attach(), which does not allocate.
+ */
 static SEXP
-id_wrap(AgeIdentities *id)
+id_new(void)
 {
 	SEXP ext;
 
-	ext = PROTECT(R_MakeExternalPtr(id, id_tag(), R_NilValue));
+	ext = PROTECT(R_MakeExternalPtr(NULL, id_tag(), R_NilValue));
 	R_RegisterCFinalizerEx(ext, id_finalizer, TRUE);
 	UNPROTECT(1);
 	return ext;
+}
+
+static void
+id_attach(SEXP ext, AgeIdentities *id)
+{
+	R_SetExternalPtrAddr(ext, id);
 }
 
 /* ---- recipient parsing (shared by encrypt entry points) ---- */
@@ -395,29 +408,40 @@ age_c_keygen(void)
 	uchar priv[32], pub[32];
 	AgeIdentities *id;
 
+	SEXP ext, res;
+
 	eclear();
-	if(!randombuf(priv, 32))
+	ext = PROTECT(id_new());             /* allocate before the secret exists */
+	if(!randombuf(priv, 32)) {
+		UNPROTECT(1);
 		return result_err("internal", "failed to generate private key");
+	}
 	if(!x25519pub(pub, priv)) {
 		wipe(priv, sizeof(priv));
+		UNPROTECT(1);
 		return result_err("internal", "curve25519 low order point");
 	}
 	wipe(pub, sizeof(pub));
 	id = malloc(sizeof(*id));
 	if(id == NULL) {
 		wipe(priv, sizeof(priv));
+		UNPROTECT(1);
 		return result_err("internal", "out of memory");
 	}
 	id->keys = malloc(32);
 	if(id->keys == NULL) {
 		free(id);
 		wipe(priv, sizeof(priv));
+		UNPROTECT(1);
 		return result_err("internal", "out of memory");
 	}
 	memcpy(id->keys, priv, 32);
 	id->n = 1;
 	wipe(priv, sizeof(priv));
-	return result_ok(id_wrap(id));
+	id_attach(ext, id);
+	res = result_ok(ext);
+	UNPROTECT(1);
+	return res;
 }
 
 /* ---- identity parse ---- */
@@ -437,6 +461,8 @@ age_c_identity_parse(SEXP items, SEXP isfile)
 	const int *file;
 	int rc;
 
+	SEXP ext, res;
+
 	eclear();
 	if(TYPEOF(items) != STRSXP || TYPEOF(isfile) != LGLSXP)
 		return result_err("identity", "invalid identity input");
@@ -444,6 +470,12 @@ age_c_identity_parse(SEXP items, SEXP isfile)
 	if(n == 0 || XLENGTH(isfile) != n)
 		return result_err("identity", "no identities supplied");
 	file = LOGICAL(isfile);
+	/*
+	 * Allocate before any key is parsed. From here to id_attach() nothing
+	 * allocates from R, so no longjmp can strand the secrets in `kb`; the
+	 * error returns free them first and allocate only afterwards.
+	 */
+	ext = PROTECT(id_new());
 
 	for(i = 0; i < n; i++) {
 		SEXP el = STRING_ELT(items, i);
@@ -451,12 +483,14 @@ age_c_identity_parse(SEXP items, SEXP isfile)
 
 		if(el == NA_STRING || file[i] == NA_LOGICAL) {
 			keybuf_free(&kb);
+			UNPROTECT(1);
 			return result_err("identity", "invalid identity string");
 		}
 		s = CHAR(el);
 		if(file[i]) {
 			if(!scan_keyfile(s, &kb, msg, sizeof(msg))) {
 				keybuf_free(&kb);
+				UNPROTECT(1);
 				return result_err("identity", msg);
 			}
 			continue;
@@ -464,25 +498,32 @@ age_c_identity_parse(SEXP items, SEXP isfile)
 		rc = keybuf_push(&kb, s);
 		if(rc == -1) {
 			keybuf_free(&kb);
+			UNPROTECT(1);
 			return result_err("identity", "out of memory");
 		}
 		if(rc == 0) {
 			keybuf_free(&kb);
+			UNPROTECT(1);
 			return result_err("identity", "failed to parse identity");
 		}
 	}
 	if(kb.n == 0) {
 		keybuf_free(&kb);
+		UNPROTECT(1);
 		return result_err("identity", "no identities found");
 	}
 	id = malloc(sizeof(*id));
 	if(id == NULL) {
 		keybuf_free(&kb);
+		UNPROTECT(1);
 		return result_err("identity", "out of memory");
 	}
 	id->keys = kb.keys;                  /* ownership moves to the identity */
 	id->n = kb.n;
-	return result_ok(id_wrap(id));
+	id_attach(ext, id);
+	res = result_ok(ext);
+	UNPROTECT(1);
+	return res;
 }
 
 /* ---- derive public recipient strings ---- */

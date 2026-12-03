@@ -1,5 +1,3 @@
-test_log_n <- 8L
-
 test_that("raw passphrase round-trips for empty, tiny, and multi-chunk data", {
   for (msg in list("", "x", "top secret", strrep("Z", 200000))) {
     ct <- age_encrypt_raw_passphrase(
@@ -92,6 +90,25 @@ test_that("a higher work factor still round-trips", {
   )
 })
 
+test_that("log_n is accepted from 2 and refused at 1 and 23", {
+  ct <- age_encrypt_raw_passphrase(
+    charToRaw("edge"),
+    passphrase = "p",
+    log_n = 2
+  )
+  expect_identical(
+    rawToChar(age_decrypt_raw_passphrase(ct, passphrase = "p")),
+    "edge"
+  )
+  for (bad in c(1, 23)) {
+    expect_error(
+      age_encrypt_raw_passphrase(charToRaw("x"), passphrase = "p", log_n = bad),
+      class = "age_error_encrypt",
+      info = paste("log_n =", bad)
+    )
+  }
+})
+
 test_that("passphrase and log_n arguments are validated", {
   expect_error(
     age_encrypt_raw_passphrase(charToRaw("x"), passphrase = c("a", "b")),
@@ -121,4 +138,28 @@ test_that("age_encrypt_raw_passphrase requires raw input", {
     age_encrypt_raw_passphrase("not raw", passphrase = "p"),
     class = "age_error_encrypt"
   )
+})
+
+test_that("file passphrase round-trips straddle the buffer and chunk edges", {
+  for (n in c(8191L, 8192L, 8193L, 65535L, 65536L, 65537L)) {
+    pt <- as.raw(seq_len(n) %% 251L)
+    for (armor in c(FALSE, TRUE)) {
+      info <- paste("n =", n, "armor =", armor)
+      src <- withr::local_tempfile()
+      writeBin(pt, src)
+      enc <- age_encrypt_file_passphrase(
+        src,
+        output = withr::local_tempfile(),
+        passphrase = "pw",
+        armor = armor,
+        log_n = test_log_n
+      )
+      dec <- age_decrypt_file_passphrase(
+        enc,
+        output = withr::local_tempfile(),
+        passphrase = "pw"
+      )
+      expect_identical(readBin(dec, "raw", n + 1L), pt, info = info)
+    }
+  }
 })

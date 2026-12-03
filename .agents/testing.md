@@ -30,7 +30,9 @@ Use `devtools::test(filter = "<name>")` for a focused
 | `test-errors.R` | Structured error classes and authentication failures |
 | `test-file-safety.R` | Defaults, overwrite protection, and path collisions |
 | `test-interop-fixtures.R` | Reference `age`/`rage` compatibility |
-| `test-vectors.R` | Curated C2SP CCTV vectors |
+| `test-testkit.R` | The complete C2SP CCTV age testkit |
+| `test-armor.R` | Armor reader edges: CRLF, whitespace limit, END line across reads |
+| `test-interop-live.R` | Reference `age` reading agecrypt ciphertext and key files |
 | `test-native-safety.R` | Native cleanup and prohibited behavior |
 
 ## Required behavior matrix
@@ -50,15 +52,13 @@ Test applicable combinations of:
 Recipient ciphertext must not decrypt through passphrase functions, and
 passphrase ciphertext must not decrypt through recipient functions.
 
-## C2SP CCTV vectors
+## Complete testkit
 
-A curated subset of the age testkit is committed under
-`tests/testthat/fixtures/vectors/`. Tests read ciphertext into raw vectors,
-decrypt it, and compare the expected payload or error without using temporary
-plaintext files.
-
-Known-answer vectors must decrypt. Malformed inputs must raise
-`age_error_decrypt`, including excessive scrypt work factors.
+`fixtures/testkit/` holds every C2SP CCTV age vector at a pinned commit.
+`test-testkit.R` compares each one's stated outcome: `success` must decrypt to
+the stated SHA-256, and every failure kind must raise `age_error_decrypt`.
+Post-quantum hybrid identities are out of scope and must raise
+`age_error_identity`.
 
 ## Interoperability fixtures
 
@@ -75,6 +75,13 @@ Rscript tools/gen-interop-fixtures.R
 This requires `age` or `rage` on `PATH`. Live interoperability tests may cover
 both directions when a reference binary is available, but the CLI must never
 become a runtime backend.
+
+`test-interop-live.R` covers the other direction: reference `age` decrypts
+agecrypt ciphertext (raw and file paths, binary and armored, across the buffer
+and chunk edges) and reads `age_keygen()` key files, and `age-keygen -y` must
+agree with `age_pubkey()`. It skips when `age` is not on `PATH`. CI's
+`platforms` job installs `age` and sets `AGECRYPT_INTEROP_LIVE=true`, which
+turns a missing CLI into a failure.
 
 Passphrase interoperability relies on C2SP scrypt vectors because the reference
 CLI reads passphrases from a TTY.

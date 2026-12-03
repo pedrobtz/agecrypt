@@ -59,6 +59,8 @@ sweep <- file.path(dir, "sweep")
 dir.create(sweep, showWarnings = FALSE, recursive = TRUE)
 key <- file.path(dir, "key.txt")
 rec <- trimws(capture(kg_bin, c("-y", key))[1])
+# The recipient reference age-keygen derives, the oracle for age_pubkey().
+writeLines(rec, file.path(dir, "key.pub"))
 
 # sizes spanning below/at/above the 35-byte armor probe, the 8 KiB output
 # buffer, and the 64 KiB STREAM chunk boundary (70000 > 65536 => the payload

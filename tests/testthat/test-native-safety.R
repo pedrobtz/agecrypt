@@ -3,16 +3,6 @@
 # header authentication must still reject tampering after switching the MAC
 # comparison to constant time.
 
-foreign_extptr <- function() {
-  # the base DLL's info pointer is an external pointer with a tag that is not
-  # ours; dereferencing it would be invalid, so it is a good hostile input
-  p <- tryCatch(
-    unclass(getLoadedDLLs()[["base"]])$info,
-    error = function(e) NULL
-  )
-  if (!is.null(p) && typeof(p) == "externalptr") p else NULL
-}
-
 test_that("a non-external-pointer object with the identity class is rejected", {
   p <- new_pair()
   ct <- age_encrypt_raw(charToRaw("x"), recipients = p$rec)

@@ -79,6 +79,35 @@ test_that("key-file secrets are not read into R strings", {
   expect_match(age_pubkey(age_identity(kf)), "^age1")
 })
 
+test_that("the key-file size cap sits at 1 MiB, straddled byte for byte", {
+  # KEYFILE_MAX is 1024 * 1024 bytes: a file must be shorter than that. The
+  # valid key comes first and the rest is a comment, so each file parses
+  # unless the cap refuses it.
+  kf <- withr::local_tempfile()
+  age_keygen(kf)
+  key <- readBin(kf, "raw", file.size(kf))
+  sized_keyfile <- function(n) {
+    path <- withr::local_tempfile(.local_envir = parent.frame())
+    pad <- n - length(key) - 2L # "#" ... "\n"
+    writeBin(
+      c(key, charToRaw("#"), rep(charToRaw("x"), pad), as.raw(0x0a)),
+      path
+    )
+    expect_identical(file.size(path), as.double(n))
+    path
+  }
+  cap <- 1024L * 1024L
+  expect_s3_class(age_identity(sized_keyfile(cap - 1L)), "age_identity")
+  for (n in c(cap, cap + 1L)) {
+    expect_error(
+      age_identity(sized_keyfile(n)),
+      class = "age_error_identity",
+      info = paste("n =", n)
+    )
+  }
+  expect_error(age_identity(sized_keyfile(cap)), "too large")
+})
+
 test_that("the scrypt work factor is bounded in C, not only in R", {
   # agec computes `1 << cost` on an int, so an out-of-range cost reaching the
   # backend is undefined behaviour. The R layer checks first; C must too.
@@ -87,10 +116,14 @@ test_that("the scrypt work factor is bounded in C, not only in R", {
     expect_identical(res[[1L]], "encrypt")
     expect_match(res[[2L]], "work factor out of range")
   }
-  # an in-range factor still works
-  res <- .Call(C_age_c_encrypt_passphrase, charToRaw("x"), "pw", FALSE, 8L)
-  expect_identical(res[[1L]], "")
-  expect_type(res[[2L]], "raw")
+  # in-range factors still work, the lower bound included; 22 is the upper
+  # bound but costs 4 GiB of scrypt memory, so it is covered by the 23 reject
+  # here and the scrypt_work_factor_23 vector on decrypt
+  for (ok in c(2L, 3L, 8L)) {
+    res <- .Call(C_age_c_encrypt_passphrase, charToRaw("x"), "pw", FALSE, ok)
+    expect_identical(res[[1L]], "", info = paste("log_n =", ok))
+    expect_type(res[[2L]], "raw")
+  }
 })
 
 test_that("the file passphrase entry point bounds the work factor too", {

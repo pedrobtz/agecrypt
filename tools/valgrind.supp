@@ -1,7 +1,7 @@
 # Valgrind suppressions for the native-checks valgrind job.
 #
 # agecrypt does not link OpenSSL. These leaks come from the `openssl` R
-# package (Suggests, used by test-vectors.R for SHA-256), whose R_init_openssl
+# package (Suggests, used by test-testkit.R for SHA-256), whose R_init_openssl
 # loads an OpenSSL 3 provider that is never unloaded. Scoped to libcrypto
 # allocations so a leak in agecrypt's own code still fails the job.
 {
@@ -9,6 +9,20 @@
    Memcheck:Leak
    match-leak-kinds: definite,indirect
    fun:*alloc
+   ...
+   obj:*/libcrypto.so*
+}
+{
+   # The same provider's aligned allocations: OSSL_LIB_CTX_new_child() under
+   # the legacy provider's OSSL_provider_init() takes 32 KB through
+   # CRYPTO_aligned_alloc() -> posix_memalign(), which fun:*alloc does not
+   # match. valgrind reports it as indirectly or possibly lost depending on
+   # the run (#31).
+   openssl-libcrypto-aligned-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,indirect,possible
+   fun:posix_memalign
+   fun:CRYPTO_aligned_alloc
    ...
    obj:*/libcrypto.so*
 }
