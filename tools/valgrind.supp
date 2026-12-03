@@ -12,3 +12,17 @@
    ...
    obj:*/libcrypto.so*
 }
+{
+   # The same provider's aligned allocations: OSSL_LIB_CTX_new_child() under
+   # the legacy provider's OSSL_provider_init() takes 32 KB through
+   # CRYPTO_aligned_alloc() -> posix_memalign(), which fun:*alloc does not
+   # match. valgrind reports it as indirectly or possibly lost depending on
+   # the run (#31).
+   openssl-libcrypto-aligned-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,indirect,possible
+   fun:posix_memalign
+   fun:CRYPTO_aligned_alloc
+   ...
+   obj:*/libcrypto.so*
+}

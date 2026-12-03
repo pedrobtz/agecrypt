@@ -37,7 +37,8 @@ jobs:
     with:
       suppressions: tools/valgrind.supp
       # r-actions' default plus --show-leak-kinds, so an indirect or possible
-      # leak prints its allocation stack instead of a bare total (#31).
+      # leak prints its allocation stack instead of a bare total. Without it,
+      # #31 (a libcrypto block, now suppressed) took a second run to attribute.
       valgrind-opts: "--leak-check=full --show-leak-kinds=definite,indirect,possible --track-origins=yes --num-callers=30"
       profile: auto
 
