@@ -55,9 +55,11 @@ workflow. Review at least:
 - bundled-source licensing and copyright notices;
 - file writes, temporary files, and user-library behavior.
 
-Use win-builder or the configured CI Windows job for Windows-specific native
-code. The normal GitHub Actions matrix covers Windows release, macOS release,
-and Ubuntu devel/release variants.
+The r-actions `--as-cran` R CMD check is the pre-submission check and replaces
+win-builder, the macOS builder and R-hub. A full run (`full-ci` label on the
+release pull request, or `gh workflow run R-CMD-check.yaml --ref main`) covers
+Windows, macOS and Ubuntu devel/release/oldrel, plus the R-hub-style
+containers. List those CI legs as the test environments in `cran-comments.md`.
 
 ## 5. Review generated and bundled artifacts
 
@@ -78,3 +80,17 @@ and Ubuntu devel/release variants.
 
 Release issue creation and repository publication are separate actions. Perform
 them only when explicitly requested.
+
+## 7. Submit and close out
+
+- Submit with `devtools::submit_cran()`. It writes `CRAN-SUBMISSION`, which
+  records the version and the submitted commit.
+- Commit `CRAN-SUBMISSION` and merge it to `main` through a pull request. The
+  push runs `cran-release.yaml`: it tags the submitted commit with the bare
+  version (`0.1.2`, not `v0.1.2`), publishes the GitHub release from
+  `NEWS.md`, and opens the `post-release-<version>` pull request with the
+  `.9000` bump. A resubmission rewrites `CRAN-SUBMISSION`; committing it moves
+  the tag.
+- Merge the bump pull request only after CRAN publishes the version, then run
+  `pkg-post-cran` to close the version issue, open the next one, move the
+  board card and open the six-week reminder.

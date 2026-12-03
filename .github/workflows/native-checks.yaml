@@ -8,9 +8,10 @@ on:
   schedule:
     - cron: "15 0 * * 6"
   workflow_dispatch:
-  # `labeled` so that adding `full-ci` to a pull request reruns it in full.
+  # `labeled`/`unlabeled` so that adding or removing a CI label (`full-ci`,
+  # `ci:minimal`, `skip-ci:<workflow>`) reruns it.
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 name: native-checks
 
@@ -22,20 +23,20 @@ concurrency:
 
 # `profile` goes to the four workflows it changes: quick skips the asan
 # containers, valgrind and cran-special, and runs gctorture at step 500
-# instead of 20. It is quick on pull requests unless they carry the
-# `full-ci` label, and full on every push to main.
+# instead of 20. `auto` makes it quick on pull requests and full on the
+# weekly schedule, on a manual dispatch, and with the `full-ci` label.
 jobs:
   sanitizers:
     uses: pedrobtz/r-actions/.github/workflows/sanitizers.yml@v1
     with:
       asan: true
-      profile: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') && 'quick' || 'full' }}
+      profile: auto
 
   valgrind:
     uses: pedrobtz/r-actions/.github/workflows/valgrind.yml@v1
     with:
       suppressions: tools/valgrind.supp
-      profile: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') && 'quick' || 'full' }}
+      profile: auto
 
   lto:
     uses: pedrobtz/r-actions/.github/workflows/lto.yml@v1
@@ -43,7 +44,7 @@ jobs:
   gctorture:
     uses: pedrobtz/r-actions/.github/workflows/gctorture.yml@v1
     with:
-      profile: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') && 'quick' || 'full' }}
+      profile: auto
 
   rchk:
     uses: pedrobtz/r-actions/.github/workflows/rchk.yml@v1
@@ -60,4 +61,4 @@ jobs:
   cran-special:
     uses: pedrobtz/r-actions/.github/workflows/cran-special.yml@v1
     with:
-      profile: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'full-ci') && 'quick' || 'full' }}
+      profile: auto
