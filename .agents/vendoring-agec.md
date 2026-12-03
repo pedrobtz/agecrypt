@@ -16,7 +16,8 @@ upstream-tracking mirror and staging repository:
 - `main` integrates the fixes used by this package and is the GitHub
   repository's default branch;
 - immutable `vendor-YYYY-MM-DD` tags identify snapshots imported into
-  `agecrypt`.
+  `agecrypt`; a later snapshot on the same day takes a `.N` suffix
+  (`vendor-2026-12-03.1`), which still sorts after the first.
 
 `agecrypt` copies the selected snapshot into `src/agec/`, excludes upstream CLI
 and platform drivers, and applies the package-only integration changes recorded
@@ -36,8 +37,8 @@ vendor-YYYY-MM-DD     immutable package snapshot tag
 
 ```text
 Repository:    git@github.com:pedrobtz/agec.git
-Reference:     vendor-2026-12-03
-Commit:        194e91a9962c2550485586d4553e566ac5aeca4a
+Reference:     vendor-2026-12-03.1
+Commit:        30331469bbdb9712ac5c15c71d6537a7fc078b3c
 Upstream base: 85ace80cc4137095ca204eba5e099be4e978d889
                (SourceHut 1.0.0)
 ```
@@ -104,8 +105,8 @@ randomness, memory I/O, and file helpers.
 For the currently recorded snapshot, the command is:
 
 ```sh
-tools/update-vendored-agec.sh vendor-2026-12-03 \
-  194e91a9962c2550485586d4553e566ac5aeca4a
+tools/update-vendored-agec.sh vendor-2026-12-03.1 \
+  30331469bbdb9712ac5c15c71d6537a7fc078b3c
 ```
 
 ### 4. Reapply package-only changes
