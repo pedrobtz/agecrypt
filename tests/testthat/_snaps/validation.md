@@ -53,3 +53,29 @@
       Error in `age_keygen()`:
       ! file already exists: <tmp>/taken.age (pass overwrite = TRUE to replace it)
 
+---
+
+    Code
+      age_encrypt_text("x", recipients = p$rec, armor = FALSE)
+    Condition
+      Error in `age_encrypt_text()`:
+      ! `age_encrypt_text()` always produces armored text; use `age_encrypt_raw()` for unarmored binary output
+
+---
+
+    Code
+      age_encrypt_file_passphrase(file.path(dir, "nope"), passphrase = "pw")
+    Condition
+      Error in `age_encrypt_file_passphrase()`:
+      ! input file does not exist: <tmp>/nope
+    Code
+      age_decrypt_file_passphrase(file.path(dir, "nope.age"), passphrase = "pw")
+    Condition
+      Error in `age_decrypt_file_passphrase()`:
+      ! input file does not exist: <tmp>/nope.age
+    Code
+      age_decrypt_file_passphrase(plain, passphrase = "pw")
+    Condition
+      Error in `age_decrypt_file_passphrase()`:
+      ! cannot infer output path: input does not end in .age; pass `output` explicitly
+

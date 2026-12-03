@@ -51,3 +51,71 @@ test_that("age_identity_free scrubs the key and later use errors", {
     class = "age_error_identity"
   )
 })
+
+test_that("file decryption refuses a freed identity (#65)", {
+  id <- age_keygen()
+  f <- withr::local_tempfile()
+  writeBin(age_encrypt_raw(charToRaw("z"), recipients = age_pubkey(id)), f)
+  age_identity_free(id)
+  out <- withr::local_tempfile()
+  expect_error(
+    age_decrypt_file(f, output = out, identities = id),
+    class = "age_error_identity"
+  )
+  expect_false(file.exists(out))
+})
+
+test_that("key-file lines may carry surrounding whitespace and comments (#65)", {
+  kf <- withr::local_tempfile()
+  age_keygen(kf)
+  secret <- grep("^AGE-SECRET-KEY-1", readLines(kf), value = TRUE)
+  rec <- age_pubkey(age_identity(secret))
+  ct <- age_encrypt_raw(charToRaw("ws"), recipients = rec)
+  for (pad in c(" ", "\t", " \t ")) {
+    padded <- withr::local_tempfile()
+    writeBin(
+      charToRaw(paste0(
+        pad,
+        "# a comment\n",
+        "\n",
+        pad,
+        secret,
+        pad,
+        "\r\n"
+      )),
+      padded
+    )
+    id <- age_identity(padded)
+    expect_identical(age_pubkey(id), rec, info = deparse(pad))
+    expect_identical(
+      age_decrypt_raw(ct, identities = id),
+      charToRaw("ws"),
+      info = deparse(pad)
+    )
+  }
+  # comments and blank lines only, however indented, hold no identity
+  only <- withr::local_tempfile()
+  writeLines(c("  # one", "\t# two", "   "), only)
+  expect_error(age_identity(only), class = "age_error_identity")
+})
+
+test_that("more identities than the key buffer's first allocation all work (#63)", {
+  # the native key buffer starts at 4 keys and doubles: 9 keys grow it twice
+  dir <- withr::local_tempdir()
+  secrets <- character(9L)
+  recs <- character(9L)
+  for (i in seq_len(9L)) {
+    kf <- file.path(dir, paste0("k", i))
+    recs[i] <- age_pubkey(age_keygen(kf))
+    secrets[i] <- grep("^AGE-SECRET-KEY-1", readLines(kf), value = TRUE)
+  }
+  all <- file.path(dir, "all.txt")
+  writeLines(secrets, all)
+  from_file <- age_identity(all)
+  from_inline <- age_identity(secrets)
+  for (i in seq_len(9L)) {
+    ct <- age_encrypt_raw(as.raw(i), recipients = recs[i])
+    expect_identical(age_decrypt_raw(ct, identities = from_file), as.raw(i))
+    expect_identical(age_decrypt_raw(ct, identities = from_inline), as.raw(i))
+  }
+})

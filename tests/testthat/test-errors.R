@@ -97,3 +97,11 @@ test_that("text encryption rejects non-scalar input", {
     class = "age_error_encrypt"
   )
 })
+
+test_that("text encryption refuses armor = FALSE (#65)", {
+  p <- new_pair()
+  expect_error(
+    age_encrypt_text("x", recipients = p$rec, armor = FALSE),
+    class = "age_error_encrypt"
+  )
+})

@@ -230,3 +230,23 @@ test_that("an armor error just after a decoded refill fails cleanly (#54)", {
   # sanity: the untouched armor decrypts
   expect_identical(age_decrypt_raw(armor_lines(body), identities = id), pt)
 })
+
+test_that("a BEGIN line ending in a bare CR is not armor (#65)", {
+  p <- new_pair()
+  pt <- charToRaw("cr")
+  ct <- armor_text(age_encrypt_raw(pt, recipients = p$rec, armor = TRUE))
+  # sanity: CR LF after BEGIN is accepted
+  crlf <- sub("FILE-----\n", "FILE-----\r\n", ct, fixed = TRUE)
+  expect_identical(age_decrypt_raw(charToRaw(crlf), identities = p$id), pt)
+  bad <- list(
+    "CR then body" = sub("FILE-----\n", "FILE-----\r", ct, fixed = TRUE),
+    "CR at end of input" = "-----BEGIN AGE ENCRYPTED FILE-----\r"
+  )
+  for (nm in names(bad)) {
+    expect_error(
+      age_decrypt_raw(charToRaw(bad[[nm]]), identities = p$id),
+      class = "age_error_decrypt",
+      info = nm
+    )
+  }
+})

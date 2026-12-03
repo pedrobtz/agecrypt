@@ -62,6 +62,7 @@ One row per boundary the package crosses. An oracle knows the answer:
 | age v1 encrypt, X25519, binary and armor | reference `age` decrypts agecrypt output across the 8, 12 and 64 KiB edges, raw and file paths, two recipients | tests/testthat/test-interop-live.R (platforms.yaml installs `age`) |
 | age v1 encrypt, scrypt passphrase         | round trip only; no independent implementation decrypts agecrypt output                     | gap #38                                                          |
 | identity key file read                    | reference `age-keygen` key file decrypts reference ciphertext                               | tests/testthat/test-interop-fixtures.R                             |
+| identity key file line format (comments, blank lines, surrounding spaces and tabs, CRLF, comment-only files) | the same key given inline: its recipient and the plaintext it decrypts; a comment-only file must hold no identity | tests/testthat/test-identity.R, tests/testthat/test-validation.R |
 | identity key file write (`age_keygen`) | reference `age` decrypts with, and `age-keygen -y` reads, a key file agecrypt wrote | tests/testthat/test-interop-live.R |
 | recipient derivation (`age_pubkey`) | `age-keygen -y` output: committed for the fixture key, live for fresh keys | tests/testthat/test-interop-fixtures.R, tests/testthat/test-interop-live.R |
 <!-- markdownlint-enable MD013 -->
