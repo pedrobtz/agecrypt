@@ -43,7 +43,7 @@ age_decrypt_file_passphrase(
 
   A length-1 character string. If `NULL` (the default) and the session
   is interactive, it is prompted for securely via
-  [`askpass::askpass()`](https://r-lib.r-universe.dev/askpass/reference/askpass.html)
+  [`askpass::askpass()`](https://rdrr.io/pkg/askpass/man/askpass.html)
   (the suggested askpass package must be installed). Avoid hard-coding
   passphrases in scripts.
 
