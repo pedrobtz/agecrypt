@@ -32,6 +32,11 @@ Authors:
 Other contributors:
 \itemize{
   \item agec authors (Authors of the vendored 'agec' C implementation, https://git.sr.ht/~min/agec) [contributor, copyright holder]
+  \item The age Authors (C2SP age test vectors bundled in tests/testthat/fixtures/testkit/) [copyright holder]
+  \item Wei Zhicheng (Public-domain base64 code, src/agec/base64.c) [contributor]
+  \item Pascal S. de Kloe (Public-domain bech32 code, src/agec/bech32.c) [contributor]
+  \item Loup Vaillant ('Monocypher', source of src/agec/crypto/chacha20poly1305.c and curve25519.c) [contributor]
+  \item Andrew Moon ('scrypt-jane', source of src/agec/crypto/scrypt.c) [contributor]
 }
 
 }
