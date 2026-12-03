@@ -1,6 +1,7 @@
 #include "common.h"
 #include "util.h"
 #include "memio.h"
+#include "platform.h"
 
 #include <unistd.h>
 
@@ -144,7 +145,7 @@ memwrite(int i, const void *buf, usize nbytes)
 				return -1;
 			ncap *= 2;
 		}
-		p = realloc(memtab[i].data, ncap);
+		p = wiperealloc(memtab[i].data, memtab[i].cap, ncap);
 		if(p == NULL)
 			return -1;
 		memtab[i].data = p;

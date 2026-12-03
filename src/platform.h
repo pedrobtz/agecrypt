@@ -21,4 +21,12 @@
  */
 void eclear(void);
 
+/*
+ * Grow a buffer that may hold secrets or plaintext: like realloc(), except
+ * the old block is wiped before it is freed. realloc() may move the data and
+ * free the old block unscrubbed (#63). Returns the new block, or NULL with
+ * `old` untouched and still owned by the caller.
+ */
+void *wiperealloc(void *old, usize oldcap, usize newcap);
+
 #endif
