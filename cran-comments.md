@@ -23,8 +23,8 @@ changes are recorded in inst/COPYRIGHTS.
 * local: macOS 15.7 (x86_64), R 4.6.2
 * GitHub Actions (`R CMD check --as-cran`): macOS, Windows and Ubuntu
   (R release), Ubuntu (R oldrel-1)
-* R-hub containers: clang23, ubuntu-clang, ubuntu-gcc16 (with CRAN's
-  `-std=gnu23 -pedantic`), nosuggests
+* GitHub Actions R-devel containers: clang23, ubuntu-clang, ubuntu-gcc16
+  (with CRAN's `-std=gnu23 -pedantic`), and a check without Suggests
 * clang and gcc UBSan, clang-asan and gcc-asan, valgrind, gctorture, rchk,
   LTO, gcc `-fanalyzer`
 * CRAN's additional checks: rcnst, rlibro, vnu
