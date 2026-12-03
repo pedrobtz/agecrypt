@@ -16,7 +16,7 @@ jobs:
   coverage:
     # Pinned to a commit rather than @v1: this is the one call holding a
     # write token (it commits the coverage badge).
-    uses: pedrobtz/r-actions/.github/workflows/coverage.yml@59c917ddee2cd0191f8f015016c4c76c4f2a8c87 # v1.18.0
+    uses: pedrobtz/r-actions/.github/workflows/coverage.yml@404a08fd4cb4081de6ab4650b517d24dc3ce484e # v1.49.0
     permissions:
       contents: write
     with:

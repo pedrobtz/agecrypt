@@ -99,9 +99,11 @@ smoke tests, coverage-guided runs, reproducer handling, and CI behavior.
 workflows in [`pedrobtz/r-actions`](https://github.com/pedrobtz/r-actions).
 Pull requests run a quick profile: one Linux runner, the clang23 container,
 both UBSan legs (clang and gcc), LTO, rchk, gctorture at a coarse step, and the
-`-fanalyzer` report. Pushes to `main` run the full profile, which adds macOS,
-Windows, oldrel, the CRAN-like compiler containers, the no-Suggests flavor,
-ASan, valgrind, and CRAN's rcnst, rlibro, and vnu checks.
+`-fanalyzer` report. The full profile runs on the weekly schedule, on a manual
+dispatch, and on a pull request labelled `full-ci`. It adds macOS, Windows,
+oldrel, the CRAN-like compiler containers, the no-Suggests flavor, ASan,
+valgrind, and CRAN's rcnst, rlibro, and vnu checks. Pushes to `main` run
+nothing.
 
 Add the `full-ci` label to a pull request to run the full profile before
 merging. Do this for native changes: ASan and valgrind do not run otherwise.

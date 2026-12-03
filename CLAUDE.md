@@ -148,10 +148,10 @@ package-owned files and the Makevars layout.
   `cran-release.yml`, pinned to a commit. Committing `CRAN-SUBMISSION` to
   `main` tags the release, publishes the GitHub release and opens the
   `.9000` bump pull request.
-- Both callers run quick on pull requests, full with the `full-ci` label, and
-  full on every push to `main`, a deviation from the shared `ci.md` rules,
-  whose callers run quick there. ASan and valgrind run only in the full
-  profile, so a native change takes `full-ci`.
+- Both callers pass `profile: auto`: quick on pull requests, full with the
+  `full-ci` label, on the weekly Saturday schedule and on dispatch. They have
+  no `push:` trigger. ASan and valgrind run only in the full profile, so a
+  native change takes `full-ci`.
 - `fuzz.yaml` is the package's own: libFuzzer under ASan+UBSan over the two
   decrypt targets, 120 s on pushes and pull requests that touch `src/` or
   `fuzz/`, 900 s weekly. It gates with a `paths` filter rather than
