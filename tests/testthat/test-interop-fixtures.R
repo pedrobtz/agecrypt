@@ -2,9 +2,6 @@
 # (FiloSottile's Go `age`, an independent codebase). These files are checked
 # in, so this runs everywhere -- no external binary needed at test time.
 
-interop_dir <- test_path("fixtures", "interop")
-ref_key <- file.path(interop_dir, "key.txt")
-
 test_that("we decrypt reference-age binary ciphertext (multi-word payload)", {
   id <- age_identity(ref_key)
   pt <- age_decrypt_raw(
@@ -42,6 +39,12 @@ test_that("we decrypt a reference-age ciphertext of a sub-probe-size input", {
 
 test_that("a reference age-keygen key file is readable and parses one identity", {
   expect_match(age_pubkey(age_identity(ref_key)), "^age1[0-9a-z]{58}$")
+})
+
+test_that("age_pubkey matches the recipient reference age-keygen -y derives", {
+  # key.pub is `age-keygen -y key.txt`, written by tools/gen-interop-fixtures.R
+  ref_pub <- readLines(file.path(interop_dir, "key.pub"))
+  expect_identical(age_pubkey(age_identity(ref_key)), ref_pub)
 })
 
 test_that("we decrypt reference-age ciphertext across a boundary-crossing size sweep", {

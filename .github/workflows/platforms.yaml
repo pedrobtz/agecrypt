@@ -1,0 +1,30 @@
+# Caller for pedrobtz/r-actions, copied from its examples/platforms.yml.
+# Runs tools/ci/platform.sh, the package's own per-OS checks. agecrypt has one:
+# reference `age` decrypting what agecrypt writes (test-interop-live.R), on
+# Ubuntu only, where `age` installs from apt.
+on:
+  # No `push:`. A pull request already checks its merge with main, and the
+  # schedule checks main (r-actions README, "Pushes to main").
+  # `labeled`/`unlabeled` so that adding or removing a CI label reruns it.
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_dispatch:
+  schedule:
+    - cron: "20 0 * * 6"
+
+name: platforms
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  platforms:
+    uses: pedrobtz/r-actions/.github/workflows/platforms.yml@v1
+    with:
+      profile: auto
+      os: '["ubuntu-latest"]'
+      r-dependencies: true
