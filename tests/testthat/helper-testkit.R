@@ -1,5 +1,8 @@
 # Helpers for test-testkit.R.
 
+# Base R has `%||%` only from 4.4.0; the package supports R >= 3.5.0 (#56).
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
 testkit_dir <- test_path("fixtures", "testkit")
 testkit_body <- function(v) {
   body <- v$body
