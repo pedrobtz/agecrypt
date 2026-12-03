@@ -213,3 +213,69 @@ test_that("the file path straddles the 8 KiB buffer and 64 KiB chunk edges", {
     }
   }
 })
+
+test_that("plaintext that looks like armor is encrypted as is (#55)", {
+  # Encryption must be byte-transparent. The armor probe once ran on the
+  # plaintext too, so an armored age file (or text starting with the BEGIN
+  # line) was de-armored before encryption, or refused.
+  p <- new_pair()
+  inner <- age_encrypt_raw(charToRaw("inner"), recipients = p$rec, armor = TRUE)
+  begin <- "-----BEGIN AGE ENCRYPTED FILE-----\n"
+  plaintexts <- list(
+    "armored age file" = inner,
+    "armored, leading whitespace" = c(charToRaw("  \n\t"), inner),
+    "armored, CRLF" = charToRaw(gsub("\n", "\r\n", rawToChar(inner))),
+    "BEGIN line then prose" = charToRaw(paste0(begin, "notes about armor\n")),
+    "BEGIN line only" = charToRaw(begin)
+  )
+  for (nm in names(plaintexts)) {
+    pt <- plaintexts[[nm]]
+    for (armor in c(FALSE, TRUE)) {
+      info <- paste(nm, armor)
+      ct <- age_encrypt_raw(pt, recipients = p$rec, armor = armor)
+      expect_identical(age_decrypt_raw(ct, identities = p$id), pt, info = info)
+
+      ct <- age_encrypt_raw_passphrase(
+        pt,
+        passphrase = "pw",
+        armor = armor,
+        log_n = test_log_n
+      )
+      expect_identical(
+        age_decrypt_raw_passphrase(ct, passphrase = "pw"),
+        pt,
+        info = info
+      )
+
+      dir <- withr::local_tempdir()
+      f <- file.path(dir, "plain")
+      writeBin(pt, f)
+      enc <- age_encrypt_file(f, recipients = p$rec, armor = armor)
+      dec <- age_decrypt_file(
+        enc,
+        output = file.path(dir, "back"),
+        identities = p$id
+      )
+      expect_identical(readBin(dec, "raw", length(pt) + 1L), pt, info = info)
+
+      encp <- age_encrypt_file_passphrase(
+        f,
+        output = file.path(dir, "plain.pw.age"),
+        passphrase = "pw",
+        armor = armor,
+        log_n = test_log_n
+      )
+      decp <- age_decrypt_file_passphrase(
+        encp,
+        output = file.path(dir, "back.pw"),
+        passphrase = "pw"
+      )
+      expect_identical(readBin(decp, "raw", length(pt) + 1L), pt, info = info)
+    }
+  }
+  txt <- paste0(begin, "notes about armor\n")
+  expect_identical(
+    age_decrypt_text(age_encrypt_text(txt, recipients = p$rec), p$id),
+    txt
+  )
+})
