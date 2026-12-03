@@ -3,8 +3,8 @@
 ## `testkit/`
 
 The **complete** C2SP CCTV age testkit, copied unmodified from `age/testdata`
-at commit `1e3d2860d46e94e777e1b17c7a6f2436387e3ecc` (the same commit
-`fuzz.yaml` fetches):
+at commit `1e3d2860d46e94e777e1b17c7a6f2436387e3ecc` (`fuzz.yaml` also
+seeds its corpus from these files):
 
 - <https://age-encryption.org/testkit>
 - <https://github.com/C2SP/CCTV/tree/main/age>
@@ -12,8 +12,8 @@ at commit `1e3d2860d46e94e777e1b17c7a6f2436387e3ecc` (the same commit
 Each file is a `key: value` metadata header, a blank line, then the
 ciphertext body, possibly zlib-compressed. `test-testkit.R` runs every vector
 and compares the outcome and payload hash it states. To update, copy
-`age/testdata` from a newer commit and update the hash here, in
-`inst/COPYRIGHTS` and in `fuzz.yaml`.
+`age/testdata` from a newer commit and update the hash here and in
+`inst/COPYRIGHTS`.
 
 Licence: the CCTV vectors are Copyright (c) 2022 The age Authors and are
 available under your choice of Zero-Clause BSD, CC0 1.0, or the Unlicense — see
@@ -32,10 +32,11 @@ is a disposable identity created only for these tests and protects nothing.
 `age_pubkey()`.
 
 `sweep/` holds reference-age ciphertexts of `strrep("A", n)` for `n` in
-`{0, 5, 34, 35, 100, 70000}`, both binary (`size-<n>-bin.age`) and ASCII-armored
-(`size-<n>-arm.age`), to the same `key.txt` recipient. The sizes straddle the
-35-byte armor-detection probe and the 64 KiB STREAM chunk boundary (70000 spans
-two chunks). The payload is reconstructed from the file name, so only the
+`{0, 5, 34, 35, 100, 8000, 8192, 70000, 73728}`, both binary
+(`size-<n>-bin.age`) and ASCII-armored (`size-<n>-arm.age`), to the same
+`key.txt` recipient: 18 files. The sizes straddle the 35-byte armor-detection
+probe, the 8 KiB output buffer and the 64 KiB STREAM chunk boundary (70000
+spans two chunks; 73728 makes the last chunk decrypt to exactly 8 KiB). The payload is reconstructed from the file name, so only the
 ciphertext is committed.
 
 These files are checked in and **the reference `age` binary is only used to
