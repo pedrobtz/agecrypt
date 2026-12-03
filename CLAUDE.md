@@ -61,12 +61,8 @@ introspection function
 ## Versions and dependents
 
 The current version's parent issue is
-[`#32`](https://github.com/pedrobtz/agecrypt/issues/32) for `v0.1.2`. Sibling packages that depend on this one:
-none recorded.
-
-agecrypt has no `cran-release.yaml`, so `CRAN-SUBMISSION` is git-ignored and
-the release tag, GitHub release and `.9000` bump are done by hand with
-`pkg-post-cran`. This is a deviation from the shared `workflow.md` rules.
+[`#32`](https://github.com/pedrobtz/agecrypt/issues/32) for `v0.1.2`. Sibling
+packages that depend on this one: none recorded.
 
 ## Commands
 
@@ -147,7 +143,10 @@ package-owned files and the Makevars layout.
 - `R-CMD-check.yaml` calls r-actions' `r-cmd-check.yml@v1`;
   `native-checks.yaml` calls `sanitizers`, `valgrind`, `lto`, `gctorture`,
   `rchk`, `analyzers` and `cran-special`; `coverage.yaml` calls
-  `coverage.yml`, pinned to a commit.
+  `coverage.yml`, pinned to a commit; `cran-release.yaml` calls
+  `cran-release.yml`, pinned to a commit. Committing `CRAN-SUBMISSION` to
+  `main` tags the release, publishes the GitHub release and opens the
+  `.9000` bump pull request.
 - Both callers run quick on pull requests, full with the `full-ci` label, and
   full on every push to `main`, a deviation from the shared `ci.md` rules,
   whose callers run quick there. ASan and valgrind run only in the full
