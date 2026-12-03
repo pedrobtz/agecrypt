@@ -1,0 +1,27 @@
+# Caller for pedrobtz/r-actions, copied from its examples/alloc-failure.yml.
+# Fails each allocation in turn while tools/alloc-exercise.R runs, and checks
+# that agecrypt survives and reports it: no crash, and an error that names the
+# failure rather than an unrelated one.
+on:
+  schedule:
+    # The sweep restarts R once per allocation, so this is a scheduled job
+    # rather than a per-push one.
+    - cron: "25 0 * * 0"
+  workflow_dispatch:
+
+name: alloc-failure
+
+permissions:
+  contents: read
+
+jobs:
+  alloc-failure:
+    uses: pedrobtz/r-actions/.github/workflows/alloc-failure.yml@v1
+    with:
+      run: Rscript tools/alloc-exercise.R
+      # agecrypt's own native allocation failures say "out of memory"; R's
+      # say "cannot allocate" or "memory exhausted".
+      expect-pattern: "out of memory|cannot allocate|memory exhausted"
+      target-pattern: "out of memory"
+      max-allocations: 3000
+      ignore-crash-pattern: "^ 1: (grepl?|sub|gsub|strsplit|gzfile)\\("
