@@ -1,5 +1,11 @@
 # agecrypt (development version)
 
+## Security
+
+* `age_keygen()` and `age_identity()` no longer leave secret keys unscrubbed in
+  memory when R fails to allocate the identity object. The object is now
+  allocated before any key is parsed (#49).
+
 # agecrypt 0.1.1
 
 ## Bug fixes
