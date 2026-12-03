@@ -52,8 +52,8 @@ Keep the package-specific facts in the two files consistent.
 
 ## Current state
 
-Verified 2026-11-11: 0.1.1 is on CRAN, published 2026-10-21. `main` still
-carries `Version: 0.1.1`, with no `.9000` bump yet. Planned but not built:
+Verified 2026-12-03: 0.1.1 is on CRAN, published 2026-10-21, tagged `0.1.1`
+with a GitHub release. `main` carries `Version: 0.1.1.9000`. Planned but not built:
 encrypted R-object helpers, R connection streaming and an `age_version()`
 introspection function
 ([package-design.md](.agents/package-design.md#planned-work)).
@@ -61,8 +61,7 @@ introspection function
 ## Versions and dependents
 
 The current version's parent issue is
-[`#9`](https://github.com/pedrobtz/agecrypt/issues/9) for `v0.1.1`, still
-open although 0.1.1 is published. Sibling packages that depend on this one:
+[`#32`](https://github.com/pedrobtz/agecrypt/issues/32) for `v0.1.2`. Sibling packages that depend on this one:
 none recorded.
 
 agecrypt has no `cran-release.yaml`, so `CRAN-SUBMISSION` is git-ignored and
