@@ -34,6 +34,15 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="agecrypt-development-version">agecrypt (development version)<a class="anchor" aria-label="anchor" href="#agecrypt-development-version"></a></h2>
+<div class="section level3">
+<h3 id="security-development-version">Security<a class="anchor" aria-label="anchor" href="#security-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/age_keygen.html">age_keygen()</a></code> and <code><a href="../reference/age_identity.html">age_identity()</a></code> no longer leave secret keys unscrubbed in memory when R fails to allocate the identity object. The object is now allocated before any key is parsed (<a href="https://github.com/pedrobtz/agecrypt/issues/49" class="external-link">#49</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>ASCII-armored ciphertext is now read as the age specification allows. Files with CRLF line endings, whitespace before or after the armor, or no newline after the END line no longer fail to decrypt, and an armored file with an empty last line is now refused instead of decrypted. Found by running the complete C2SP age test suite (<a href="https://github.com/pedrobtz/agecrypt/issues/52" class="external-link">#52</a>).</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="agecrypt-011">agecrypt 0.1.1<a class="anchor" aria-label="anchor" href="#agecrypt-011"></a></h2><p class="text-muted">CRAN release: 2026-10-21</p>

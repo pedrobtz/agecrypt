@@ -2,6 +2,25 @@
 
 ## agecrypt (development version)
 
+### Security
+
+- [`age_keygen()`](https://pedrobtz.github.io/agecrypt/dev/reference/age_keygen.md)
+  and
+  [`age_identity()`](https://pedrobtz.github.io/agecrypt/dev/reference/age_identity.md)
+  no longer leave secret keys unscrubbed in memory when R fails to
+  allocate the identity object. The object is now allocated before any
+  key is parsed
+  ([\#49](https://github.com/pedrobtz/agecrypt/issues/49)).
+
+### Bug fixes
+
+- ASCII-armored ciphertext is now read as the age specification allows.
+  Files with CRLF line endings, whitespace before or after the armor, or
+  no newline after the END line no longer fail to decrypt, and an
+  armored file with an empty last line is now refused instead of
+  decrypted. Found by running the complete C2SP age test suite
+  ([\#52](https://github.com/pedrobtz/agecrypt/issues/52)).
+
 ## agecrypt 0.1.1
 
 CRAN release: 2026-10-21
