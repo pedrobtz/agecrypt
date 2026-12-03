@@ -119,16 +119,13 @@ To update the vendored copy, see .agents/vendoring-agec.md.
 Bundled test data
 ================================================================================
 
-tests/testthat/fixtures/vectors/ contains a subset of the age test vectors from
-the C2SP CCTV project (the age "testkit"), obtained via the vendored agec test
-suite. They are Copyright (c) 2022 The age Authors and available under the
-Zero-Clause BSD, CC0 1.0, or Unlicense licence (your choice).
+tests/testthat/fixtures/testkit/ contains the age test vectors of the C2SP
+CCTV project (the age "testkit"), copied unmodified from age/testdata at
+commit 1e3d2860d46e94e777e1b17c7a6f2436387e3ecc. They are Copyright (c) 2022
+The age Authors and available under the Zero-Clause BSD, CC0 1.0, or
+Unlicense licence (your choice).
 
     https://github.com/C2SP/CCTV/tree/main/age
-
-tests/testthat/fixtures/testkit/ contains the complete set of those vectors,
-copied unmodified from age/testdata at C2SP/CCTV commit
-1e3d2860d46e94e777e1b17c7a6f2436387e3ecc, under the same licence terms.
 
 tests/testthat/fixtures/interop/ contains ciphertexts and a throwaway key
 generated locally with the reference age implementation

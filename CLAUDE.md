@@ -124,8 +124,8 @@ package-owned files and the Makevars layout.
 ## Testing
 
 - **Oracles.** The complete C2SP CCTV age testkit in
-  `tests/testthat/fixtures/testkit/` (`test-testkit.R`), the older curated
-  subset in `fixtures/vectors/`, and fixtures produced by the reference
+  `tests/testthat/fixtures/testkit/` (`test-testkit.R`), and fixtures
+  produced by the reference
   `age`/`rage` CLI in `tests/testthat/fixtures/interop/`, which give
   reference-to-R coverage without a CLI at test time. The other direction,
   reference `age` reading what agecrypt writes, is `test-interop-live.R`: it

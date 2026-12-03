@@ -30,7 +30,6 @@ Use `devtools::test(filter = "<name>")` for a focused
 | `test-errors.R` | Structured error classes and authentication failures |
 | `test-file-safety.R` | Defaults, overwrite protection, and path collisions |
 | `test-interop-fixtures.R` | Reference `age`/`rage` compatibility |
-| `test-vectors.R` | Curated C2SP CCTV vectors |
 | `test-testkit.R` | The complete C2SP CCTV age testkit |
 | `test-armor.R` | Armor reader edges: CRLF, whitespace limit, END line across reads |
 | `test-interop-live.R` | Reference `age` reading agecrypt ciphertext and key files |
@@ -52,16 +51,6 @@ Test applicable combinations of:
 
 Recipient ciphertext must not decrypt through passphrase functions, and
 passphrase ciphertext must not decrypt through recipient functions.
-
-## C2SP CCTV vectors
-
-A curated subset of the age testkit is committed under
-`tests/testthat/fixtures/vectors/`. Tests read ciphertext into raw vectors,
-decrypt it, and compare the expected payload or error without using temporary
-plaintext files.
-
-Known-answer vectors must decrypt. Malformed inputs must raise
-`age_error_decrypt`, including excessive scrypt work factors.
 
 ## Complete testkit
 

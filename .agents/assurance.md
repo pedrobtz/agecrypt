@@ -54,9 +54,9 @@ One row per boundary the package crosses. An oracle knows the answer:
 <!-- markdownlint-disable MD013 -->
 | Boundary                                  | Oracle                                                                                      | Carried by                                                         |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| age v1 decrypt, X25519 recipient          | C2SP CCTV vectors; reference `age` ciphertexts, including a size sweep across 8 and 64 KiB  | tests/testthat/test-vectors.R, tests/testthat/test-interop-fixtures.R |
-| age v1 decrypt, scrypt passphrase         | C2SP CCTV scrypt vectors, including a bad tag and work factor 23                            | tests/testthat/test-vectors.R                                      |
-| ASCII armor decode                        | C2SP CCTV armor vectors; reference `age -a` ciphertexts                                     | tests/testthat/test-vectors.R, tests/testthat/test-interop-fixtures.R |
+| age v1 decrypt, X25519 recipient          | C2SP CCTV testkit; reference `age` ciphertexts, including a size sweep across 8 and 64 KiB  | tests/testthat/test-testkit.R, tests/testthat/test-interop-fixtures.R |
+| age v1 decrypt, scrypt passphrase         | C2SP CCTV testkit scrypt vectors, including a bad tag and work factor 23                    | tests/testthat/test-testkit.R                                      |
+| ASCII armor decode                        | C2SP CCTV testkit armor vectors; reference `age -a` ciphertexts                             | tests/testthat/test-testkit.R, tests/testthat/test-interop-fixtures.R |
 | age v1 header, payload and armor (every testkit vector) | the complete C2SP CCTV age testkit at a pinned commit: expected outcome and payload SHA-256 | tests/testthat/test-testkit.R |
 | ASCII armor variants (CRLF, outer whitespace, no final EOL, empty last line) | C2SP testkit `armor_*` vectors, and variants of agecrypt's own armor with a known plaintext | tests/testthat/test-testkit.R, tests/testthat/test-armor.R |
 | age v1 encrypt, X25519, binary and armor | reference `age` decrypts agecrypt output across the 8, 12 and 64 KiB edges, raw and file paths, two recipients | tests/testthat/test-interop-live.R (platforms.yaml installs `age`) |
