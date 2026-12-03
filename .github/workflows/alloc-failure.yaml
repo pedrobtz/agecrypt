@@ -19,9 +19,15 @@ jobs:
     uses: pedrobtz/r-actions/.github/workflows/alloc-failure.yml@v1
     with:
       run: Rscript tools/alloc-exercise.R
+      # Start the sweep after the package has loaded: failures inside
+      # library() are R's own (TRE regex compiles, gzfile, the shell
+      # wrapper), and from a bare-R floor they used up the whole window
+      # before the exercise was reached (#59).
+      baseline-run: Rscript -e 'library(agecrypt)'
       # agecrypt's own native allocation failures say "out of memory"; R's
-      # say "cannot allocate" or "memory exhausted".
-      expect-pattern: "out of memory|cannot allocate|memory exhausted"
+      # say "cannot allocate" or "memory exhausted", and R's regex compiler
+      # reports "reason 'Out of memory'".
+      expect-pattern: "out of memory|Out of memory|cannot allocate|memory exhausted"
       target-pattern: "out of memory"
-      max-allocations: 3000
+      max-allocations: 5000
       ignore-crash-pattern: "^ 1: (grepl?|sub|gsub|strsplit|gzfile)\\("
