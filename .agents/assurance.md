@@ -30,7 +30,7 @@ call to r-actions.
 | rchk          | done      | native-checks.yaml |
 | gctorture     | done      | native-checks.yaml |
 | analyzers     | done      | native-checks.yaml |
-| alloc-failure | gap #44 |                    |
+| alloc-failure | done      | alloc-failure.yaml |
 | mutation      | gap #45 |                    |
 | fuzz          | gap #46 | fuzz.yaml (own)    |
 | fuzz-reach    | gap #47 |                    |
@@ -57,12 +57,13 @@ One row per boundary the package crosses. An oracle knows the answer:
 | age v1 decrypt, X25519 recipient          | C2SP CCTV vectors; reference `age` ciphertexts, including a size sweep across 8 and 64 KiB  | tests/testthat/test-vectors.R, tests/testthat/test-interop-fixtures.R |
 | age v1 decrypt, scrypt passphrase         | C2SP CCTV scrypt vectors, including a bad tag and work factor 23                            | tests/testthat/test-vectors.R                                      |
 | ASCII armor decode                        | C2SP CCTV armor vectors; reference `age -a` ciphertexts                                     | tests/testthat/test-vectors.R, tests/testthat/test-interop-fixtures.R |
-| age v1 header parse (malformed input)     | C2SP CCTV malformed vectors, a curated 11-vector subset of the testkit                      | gap #41                                                          |
-| age v1 encrypt, X25519, binary and armor  | round trip only; no reference implementation decrypts agecrypt output                       | gap #37                                                          |
+| age v1 header, payload and armor (every testkit vector) | the complete C2SP CCTV age testkit at a pinned commit: expected outcome and payload SHA-256 | tests/testthat/test-testkit.R |
+| ASCII armor variants (CRLF, outer whitespace, no final EOL, empty last line) | C2SP testkit `armor_*` vectors; four disagree today | gap #52 |
+| age v1 encrypt, X25519, binary and armor | reference `age` decrypts agecrypt output across the 8, 12 and 64 KiB edges, raw and file paths, two recipients | tests/testthat/test-interop-live.R (platforms.yaml installs `age`) |
 | age v1 encrypt, scrypt passphrase         | round trip only; no independent implementation decrypts agecrypt output                     | gap #38                                                          |
 | identity key file read                    | reference `age-keygen` key file decrypts reference ciphertext                               | tests/testthat/test-interop-fixtures.R                             |
-| identity key file write (`age_keygen`)    | round trip only; reference `age` never reads a key file agecrypt wrote                      | gap #39                                                          |
-| recipient derivation (`age_pubkey`)       | format regex and determinism only; not compared with `age-keygen -y`                        | gap #40                                                          |
+| identity key file write (`age_keygen`) | reference `age` decrypts with, and `age-keygen -y` reads, a key file agecrypt wrote | tests/testthat/test-interop-live.R |
+| recipient derivation (`age_pubkey`) | `age-keygen -y` output: committed for the fixture key, live for fresh keys | tests/testthat/test-interop-fixtures.R, tests/testthat/test-interop-live.R |
 <!-- markdownlint-enable MD013 -->
 
 ## Objects
@@ -75,7 +76,7 @@ cannot apply.
 <!-- markdownlint-disable MD013 -->
 | Object                              | Sequences                                                                                              | Fork                                                                | Unwind    | Owner                                                                                  |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------- |
-| `age_identity` (external pointer)   | free then use, double free, forged and foreign pointers: tests/testthat/test-identity.R, tests/testthat/test-native-safety.R | n/a: heap memory only, no descriptor, process or PID-bound state     | gap #49 | the finalizer or `age_identity_free()` scrubs and frees; the tag check refuses foreign pointers |
+| `age_identity` (external pointer) | free then use, double free, forged and foreign pointers: tests/testthat/test-identity.R, tests/testthat/test-native-safety.R | n/a: heap memory only, no descriptor, process or PID-bound state | no R allocation while secrets are held: pointer and finalizer are made first (`id_new()`, #49); alloc-failure.yaml sweeps both constructors | the finalizer or `age_identity_free()` scrubs and frees; the tag check refuses foreign pointers |
 <!-- markdownlint-enable MD013 -->
 
 ## Limits
@@ -86,11 +87,11 @@ One row per limit the package enforces. "Straddled by" is the test of
 <!-- markdownlint-disable MD013 -->
 | Limit                                          | Unit                      | Straddled by                                                                          |
 | ---------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
-| `IOBUFSIZE` output buffer (8 KiB)              | plaintext/ciphertext bytes | raw path: tests/testthat/test-roundtrip.R; file path not straddled: gap #42       |
+| `IOBUFSIZE` output buffer (8 KiB) | plaintext/ciphertext bytes | tests/testthat/test-roundtrip.R (raw and file), tests/testthat/test-passphrase.R (file) |
 | armor buffer `IOABUFRAWSIZE` (12288)           | raw bytes before base64   | tests/testthat/test-roundtrip.R                                                       |
-| STREAM chunk `CHUNKLEN` (64 KiB)               | plaintext bytes           | gap #42                                                                             |
-| scrypt work factor `log_n` 2..22, R and C      | log2 of N                 | gap #43                                                                             |
-| key file size `KEYFILE_MAX` (1 MiB)            | file bytes                | gap #48                                                                             |
-| stanza body line length (64 columns)           | base64 characters         | gap #41                                                                             |
+| STREAM chunk `CHUNKLEN` (64 KiB) | plaintext bytes | tests/testthat/test-roundtrip.R (raw and file, binary and armored, 65535 to 65537 and 131071 to 131073) |
+| scrypt work factor `log_n` 2..22, R and C | log2 of N | tests/testthat/test-passphrase.R (R: 1, 2, 23), tests/testthat/test-binding-hardening.R (C: 0 to 3, 8, 23); accepting 22 costs 4 GiB, so the 23 reject stands in |
+| key file size `KEYFILE_MAX` (1 MiB) | file bytes | tests/testthat/test-binding-hardening.R (1048575 accepted, 1048576 and 1048577 refused) |
+| stanza body line length (64 columns) | base64 characters | tests/testthat/test-testkit.R (testkit stanza and armor line vectors) |
 | in-memory stream table `MEMFD_MAX` (8)         | concurrent streams        | n/a: one operation at a time uses at most two slots; tests/testthat/test-binding-hardening.R checks slots are released on error |
 <!-- markdownlint-enable MD013 -->

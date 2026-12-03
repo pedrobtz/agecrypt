@@ -123,10 +123,14 @@ package-owned files and the Makevars layout.
 
 ## Testing
 
-- **Oracles.** A curated subset of the C2SP CCTV vectors in
-  `tests/testthat/fixtures/vectors/`, and fixtures produced by the reference
+- **Oracles.** The complete C2SP CCTV age testkit in
+  `tests/testthat/fixtures/testkit/` (`test-testkit.R`), the older curated
+  subset in `fixtures/vectors/`, and fixtures produced by the reference
   `age`/`rage` CLI in `tests/testthat/fixtures/interop/`, which give
-  reference-to-R coverage without a CLI at test time. Passphrase
+  reference-to-R coverage without a CLI at test time. The other direction,
+  reference `age` reading what agecrypt writes, is `test-interop-live.R`: it
+  skips without `age` on `PATH`, and the `platforms` job installs it and sets
+  `AGECRYPT_INTEROP_LIVE=true` so it cannot skip there. Passphrase
   interoperability relies on the C2SP scrypt vectors, because the reference
   CLI reads passphrases from a TTY.
 - `tests/testthat/helper-age.R` provides `new_pair()` (a fresh identity and
@@ -152,6 +156,11 @@ package-owned files and the Makevars layout.
   `full-ci` label, on the weekly Saturday schedule and on dispatch. They have
   no `push:` trigger. ASan and valgrind run only in the full profile, so a
   native change takes `full-ci`.
+- `platforms.yaml` calls r-actions' `platforms.yml` on Ubuntu only; its
+  `tools/ci/platform.sh` installs reference `age` and runs
+  `test-interop-live.R`. `alloc-failure.yaml` calls `alloc-failure.yml`
+  weekly and on dispatch, failing each allocation of
+  `tools/alloc-exercise.R` in turn.
 - `fuzz.yaml` is the package's own: libFuzzer under ASan+UBSan over the two
   decrypt targets, 120 s on pushes and pull requests that touch `src/` or
   `fuzz/`, 900 s weekly. It gates with a `paths` filter rather than
