@@ -1,6 +1,13 @@
-# agecrypt (development version)
+# agecrypt 0.1.2
 
 ## Security
+
+* Decrypting a malformed or truncated ASCII-armored file no longer crashes R.
+  When an armor error fell just after an internal buffer refill, the reader
+  copied past the end of its buffer, and the file functions could leave part
+  of the plaintext in a temporary file beside the output. 0.1.1 is affected
+  too. Such input now fails with an `age_error_decrypt` and delivers nothing
+  (#54).
 
 * `age_keygen()` and `age_identity()` no longer leave secret keys unscrubbed in
   memory when R fails to allocate the identity object. The object is now
@@ -13,6 +20,15 @@
   after the END line no longer fail to decrypt, and an armored file with an
   empty last line is now refused instead of decrypted. Found by running the
   complete C2SP age test suite (#52).
+
+* Encryption no longer alters plaintext that looks like age armor. A raw
+  vector, string or file that was itself an ASCII-armored age file (or began
+  with its BEGIN line) was de-armored before it was encrypted, so decryption
+  returned different bytes, or encryption failed with "armor format error".
+  Ciphertexts made by 0.1.0 or 0.1.1 from such plaintexts decrypt to the
+  binary form of the inner age file instead of its armored text. That binary
+  form is a valid age file with the same content; re-encrypt from the
+  original where the exact bytes matter (#55).
 
 # agecrypt 0.1.1
 

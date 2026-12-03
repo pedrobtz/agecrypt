@@ -798,6 +798,7 @@ age_c_encrypt(SEXP data, SEXP recipients, SEXP armor)
 	}
 	ibinit(&ib, vin);
 	ib.recording = 0;                 /* MAC recording is a decrypt-only concern */
+	ib.isarmor = 0;                   /* plaintext is never armor: do not probe it (#55) */
 	ob.fd = vout;
 	ob.cur = 0;
 	ob.isarmor = Rf_asLogical(armor) == 1;
@@ -886,6 +887,8 @@ run_file_transform(const char *inp, const char *outp, int isarmor, int recording
 	}
 	ibinit(&ib, infd);
 	ib.recording = recording;
+	if(!recording)                    /* encrypt: plaintext is never armor (#55) */
+		ib.isarmor = 0;
 	ob.fd = tmpfd;
 	ob.cur = 0;
 	ob.isarmor = isarmor;
@@ -1026,6 +1029,7 @@ age_c_encrypt_passphrase(SEXP data, SEXP pass, SEXP armor, SEXP logn)
 	}
 	ibinit(&ib, vin);
 	ib.recording = 0;
+	ib.isarmor = 0;                   /* plaintext is never armor (#55) */
 	ob.fd = vout;
 	ob.cur = 0;
 	ob.isarmor = Rf_asLogical(armor) == 1;

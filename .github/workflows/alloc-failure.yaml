@@ -19,9 +19,24 @@ jobs:
     uses: pedrobtz/r-actions/.github/workflows/alloc-failure.yml@v1
     with:
       run: Rscript tools/alloc-exercise.R
-      # agecrypt's own native allocation failures say "out of memory"; R's
-      # say "cannot allocate" or "memory exhausted".
-      expect-pattern: "out of memory|cannot allocate|memory exhausted"
-      target-pattern: "out of memory"
-      max-allocations: 3000
+      # Start the sweep after the package has loaded: failures inside
+      # library() are R's own (TRE regex compiles, gzfile, the shell
+      # wrapper), and from a bare-R floor they used up the whole window
+      # before the exercise was reached (#59).
+      baseline-run: Rscript -e 'library(agecrypt)'
+      # A failed allocation must surface as a memory error. agecrypt's own
+      # say "out of memory" or, via strerror(ENOMEM), "Cannot allocate
+      # memory". R's say "cannot allocate", "memory exhausted", "reason
+      # 'Out of memory'" (regex compiler), "allocation of file connection
+      # failed", "allocation failed in R_tmpnam2", R_Calloc's "could not
+      # allocate memory", and Rscript's shell front end "xmalloc: out of
+      # virtual memory".
+      expect-pattern: "out of memory|Out of memory|[Cc]annot allocate|could not allocate|memory exhausted|allocation of file connection failed|allocation failed in R_tmpnam2|out of virtual memory"
+      # A failure that reached agecrypt surfaces as an agecrypt condition,
+      # whose call trace ends in age_abort.
+      target-pattern: "age_abort"
+      # Run 47167523846 showed at least 24 such runs; fail if the sweep
+      # stops reaching the package (#59).
+      min-target-hits: 20
+      max-allocations: 5000
       ignore-crash-pattern: "^ 1: (grepl?|sub|gsub|strsplit|gzfile)\\("

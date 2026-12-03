@@ -95,5 +95,6 @@ One row per limit the package enforces. "Straddled by" is the test of
 | stanza body line length (64 columns) | base64 characters | tests/testthat/test-testkit.R (testkit stanza and armor line vectors) |
 | armor whitespace before BEGIN and after END (`AWHITEMAX`, 1024) | bytes | tests/testthat/test-armor.R (0, 1, 1023, 1024 accepted; 1025 refused; leading and trailing) |
 | armor read buffer (`IOABUFREADSIZE`, 8190) | raw armor bytes | tests/testthat/test-armor.R (END line straddling each read, LF and CRLF, intact and corrupted) |
+| armor decoded refill (170 lines, 8160 bytes) | decoded bytes | tests/testthat/test-armor.R (a STREAM chunk ending exactly on an 8160 multiple, then a bad line or truncation in the next refill, raw and file, #54; the edge itself, not one byte either side, since a chunk boundary one byte off the edge does not refill from bpeek()) |
 | in-memory stream table `MEMFD_MAX` (8)         | concurrent streams        | n/a: one operation at a time uses at most two slots; tests/testthat/test-binding-hardening.R checks slots are released on error |
 <!-- markdownlint-enable MD013 -->

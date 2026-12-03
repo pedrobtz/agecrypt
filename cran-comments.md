@@ -1,25 +1,33 @@
 ## Submission notes
 
-This is an update of agecrypt 0.1.0 (published 2026-08-05) that fixes a silent
-data-loss bug: payloads of about 8 KB were truncated on encryption or
-decryption, and both operations reported success. NEWS.md tells users who
-created ciphertexts of that size with 0.1.0 to verify them.
+This is an update of agecrypt 0.1.1 (published 2026-10-21) that fixes two
+defects found by running the complete C2SP age test suite and a critical
+review against it:
 
-The vendored 'agec' C library is updated to upstream version 1.0.0. Provenance
-and all local changes are recorded in inst/COPYRIGHTS.
+* Decrypting a malformed or truncated ASCII-armored file could crash R with an
+  out-of-bounds read in the vendored armor reader. 0.1.1 is affected. It now
+  fails with a classed R error.
+* Encryption de-armored plaintext that was itself an armored age file, so a
+  round trip returned different bytes. Encryption is now byte-transparent.
 
-The package now depends on R (>= 3.5.0), for R_UnwindProtect().
+It also reads armor as the age specification allows (CRLF line endings,
+surrounding whitespace, no final newline), and allocates the identity object
+before any secret key is parsed, so an allocation failure in R cannot leave
+key material unscrubbed.
+
+The vendored 'agec' C library carries these fixes; provenance and all local
+changes are recorded in inst/COPYRIGHTS.
 
 ## Test environments
 
-* local: macOS 26.6 (arm64), R 4.6.1
-* GitHub Actions: macOS, Windows, and Ubuntu (R release), Ubuntu (R oldrel-1)
-* R-hub containers: clang23, ubuntu-clang, ubuntu-gcc16 (with CRAN's
-  `-std=gnu23 -pedantic`), nosuggests
-* clang and gcc UBSan (`-fsanitize=undefined`, and `bounds-strict` on gcc),
-  clang-asan and gcc-asan, valgrind, gctorture, rchk, LTO, gcc `-fanalyzer`
+* local: macOS 15.7 (x86_64), R 4.6.2
+* GitHub Actions (`R CMD check --as-cran`): macOS, Windows and Ubuntu
+  (R release), Ubuntu (R oldrel-1)
+* GitHub Actions R-devel containers: clang23, ubuntu-clang, ubuntu-gcc16
+  (with CRAN's `-std=gnu23 -pedantic`), and a check without Suggests
+* clang and gcc UBSan, clang-asan and gcc-asan, valgrind, gctorture, rchk,
+  LTO, gcc `-fanalyzer`
 * CRAN's additional checks: rcnst, rlibro, vnu
-* win-builder: R-devel and R-release
 
 ## R CMD check results
 

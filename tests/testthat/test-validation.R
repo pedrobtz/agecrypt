@@ -81,10 +81,22 @@ test_that("key-file parsing rejects passphrase-encrypted and empty files", {
     enc
   )
   expect_error(age_identity(enc), class = "age_error_identity")
-  # a file with no identities at all
+  # a file with a comment and a line that is not a key
+  junk <- withr::local_tempfile()
+  writeLines(c("# a comment", "not a key"), junk)
+  expect_error(age_identity(junk), class = "age_error_identity")
+  # a file with no identities at all: only comments and blank lines. The
+  # message is asserted because both cases share the class; this one reaches
+  # scan_keyfile()'s empty-file check. The later `kb.n == 0` check in
+  # age_c_identity_parse() is defensive and unreachable from R: every item
+  # either adds a key or returns an error (#60).
   empty <- withr::local_tempfile()
-  writeLines(c("# a comment", "not a key"), empty)
-  expect_error(age_identity(empty), class = "age_error_identity")
+  writeLines(c("# a comment", "", "# another"), empty)
+  expect_error(
+    age_identity(empty),
+    "no age identities in key file",
+    class = "age_error_identity"
+  )
 })
 
 test_that("age_decrypt_file requires an existing input", {
@@ -106,5 +118,41 @@ test_that("identity methods: format, print-when-freed, free type check", {
   expect_error(
     age_identity_free("not an identity"),
     class = "age_error_identity"
+  )
+})
+
+# R validates before C sees an argument, and C repeats most of those checks
+# with the same condition class. A class-only assertion therefore passes even
+# if the R guard is gone, so each guard's own message is pinned here (#57).
+# The temporary directory is replaced by <tmp> to keep the snapshots stable.
+
+test_that("R guards report their own messages (#57)", {
+  p <- new_pair()
+  expect_snapshot(error = TRUE, {
+    age_encrypt_raw_passphrase(as.raw(1), "pw", log_n = 1)
+    age_encrypt_raw_passphrase(as.raw(1), "pw", log_n = 23)
+  })
+  expect_snapshot(error = TRUE, {
+    age_decrypt_raw(character(), identities = p$id)
+    age_decrypt_raw(NA_character_, identities = p$id)
+  })
+  expect_snapshot(error = TRUE, {
+    age_identity("not-a-key-or-a-file")
+  })
+  expect_snapshot(error = TRUE, {
+    age_encrypt_raw(as.raw(1), recipients = c(p$rec, NA))
+  })
+  dir <- withr::local_tempdir()
+  input <- file.path(dir, "plain")
+  writeBin(as.raw(1), input)
+  existing <- file.path(dir, "taken.age")
+  writeBin(as.raw(1), existing)
+  expect_snapshot(
+    error = TRUE,
+    transform = function(x) gsub(dir, "<tmp>", x, fixed = TRUE),
+    {
+      age_encrypt_file(input, output = existing, recipients = p$rec)
+      age_keygen(existing)
+    }
   )
 })
