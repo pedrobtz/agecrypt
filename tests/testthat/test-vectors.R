@@ -3,17 +3,6 @@
 # sources. Each vector carries the expected outcome and, for success cases,
 # the SHA-256 of the plaintext.
 
-vector_dir <- test_path("fixtures", "vectors")
-
-# decrypt a parsed vector in whichever mode its metadata implies
-decrypt_vector <- function(v) {
-  if (!is.null(v$meta$passphrase)) {
-    age_decrypt_raw_passphrase(v$body, passphrase = v$meta$passphrase)
-  } else {
-    age_decrypt_raw(v$body, identities = v$meta$identity)
-  }
-}
-
 test_that("CCTV success vectors decrypt to the expected payload", {
   skip_if_not_installed("openssl")
   for (name in c("armor", "armor_full_last_line", "scrypt")) {
