@@ -120,6 +120,10 @@ Zero-Clause BSD, CC0 1.0, or Unlicense licence (your choice).
 
     https://github.com/C2SP/CCTV/tree/main/age
 
+tests/testthat/fixtures/testkit/ contains the complete set of those vectors,
+copied unmodified from age/testdata at C2SP/CCTV commit
+1e3d2860d46e94e777e1b17c7a6f2436387e3ecc, under the same licence terms.
+
 tests/testthat/fixtures/interop/ contains ciphertexts and a throwaway key
 generated locally with the reference age implementation
 (https://github.com/FiloSottile/age); they are original test fixtures for this

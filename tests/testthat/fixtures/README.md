@@ -21,6 +21,15 @@ available under your choice of Zero-Clause BSD, CC0 1.0, or the Unlicense — se
 the upstream `age/README.md`. Their redistribution here is compatible with this
 package's licensing (see `inst/COPYRIGHTS`).
 
+## `testkit/`
+
+The **complete** C2SP CCTV age testkit, copied unmodified from `age/testdata`
+at commit `1e3d2860d46e94e777e1b17c7a6f2436387e3ecc` (the same commit
+`fuzz.yaml` fetches). `test-testkit.R` runs every vector and compares the
+outcome and payload hash it states. Same licence as `vectors/` above. To
+update, copy `age/testdata` from a newer commit and update the hash here, in
+`inst/COPYRIGHTS` and in `fuzz.yaml`.
+
 ## `interop/`
 
 Ciphertexts and a throwaway key file generated locally with the **reference age
@@ -29,6 +38,8 @@ implementation** (FiloSottile/age v1.3.1,
 confirm that this package decrypts files produced by an independent
 implementation (binary, ASCII-armored, and a sub-probe-size payload). `key.txt`
 is a disposable identity created only for these tests and protects nothing.
+`key.pub` is its recipient as `age-keygen -y key.txt` derives it, the oracle for
+`age_pubkey()`.
 
 `sweep/` holds reference-age ciphertexts of `strrep("A", n)` for `n` in
 `{0, 5, 34, 35, 100, 70000}`, both binary (`size-<n>-bin.age`) and ASCII-armored

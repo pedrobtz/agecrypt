@@ -20,7 +20,8 @@ read_vector <- function(path) {
       next
     }
     k <- sub(": .*", "", ln)
-    kv[[k]] <- sub("^[^:]*: ", "", ln)
+    # keys such as `identity` and `passphrase` may repeat: keep every value
+    kv[[k]] <- c(kv[[k]], sub("^[^:]*: ", "", ln))
   }
   list(meta = kv, body = body)
 }
