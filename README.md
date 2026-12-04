@@ -8,8 +8,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-An idiomatic R interface to the [**age**](https://age-encryption.org/v1) file
-encryption format. Encrypt and decrypt raw vectors, files, and strings — to
+An idiomatic R interface to the
+[**age**](https://github.com/C2SP/C2SP/blob/main/age.md) file encryption
+format. Encrypt and decrypt raw vectors, files, and strings — to
 public-key recipients or with a passphrase — with optional ASCII armor.
 
 The cryptography is a vendored copy of the C implementation
@@ -242,7 +243,7 @@ sequential use is unaffected.
 
 ## See also
 
-- The [age specification](https://age-encryption.org/v1)
+- The [age specification](https://github.com/C2SP/C2SP/blob/main/age.md)
 - The reference [`age`](https://github.com/FiloSottile/age) CLI
 - [`awesome-age`](https://github.com/FiloSottile/awesome-age) — other
   implementations and tools

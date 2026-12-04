@@ -1,3 +1,10 @@
+## Resubmission
+
+The pretest could not reach https://age-encryption.org/v1 (connection
+reset). That address only redirects to the age specification on GitHub, so
+DESCRIPTION, the package help page and README now link the specification
+directly: https://github.com/C2SP/C2SP/blob/main/age.md
+
 ## Submission notes
 
 This is an update of agecrypt 0.1.1 (published 2026-10-21) that fixes two
