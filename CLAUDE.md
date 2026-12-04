@@ -29,7 +29,7 @@ used only for secure interactive prompting.
 SSH keys, plugins and hardware recipients require native stanza support and
 are intentionally out of scope. Do not add them as superficial R glue.
 Software post-quantum (`mlkem768x25519`) recipients are planned natively for
-0.2.0 ([ADR 003](.agents/decisions/003-post-quantum-recipients.md), proposed). The full out-of-scope list is in
+0.2.0 ([ADR 003](.agents/decisions/003-post-quantum-recipients.md), accepted). The full out-of-scope list is in
 [package-design.md](.agents/package-design.md#out-of-scope).
 
 The detailed agent documentation is indexed in

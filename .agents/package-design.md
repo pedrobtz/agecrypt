@@ -125,7 +125,7 @@ unauthenticated ciphertext, and retryable storage problems.
 
 ### Post-quantum recipients (v0.2.0)
 
-Proposed in [ADR 003](decisions/003-post-quantum-recipients.md), with the
+Decided in [ADR 003](decisions/003-post-quantum-recipients.md), with the
 stages in [roadmap.md](roadmap.md#v020-post-quantum-recipients). age's hybrid
 `mlkem768x25519` recipients come through the existing functions:
 
@@ -134,9 +134,10 @@ stages in [roadmap.md](roadmap.md#v020-post-quantum-recipients). age's hybrid
   and in key files. `age_pubkey()` returns `"age1pq1..."` for them.
 - Encrypting to post-quantum and X25519 recipients in one call raises
   `age_error_recipient`, as age refuses it.
-- `age_keygen()` gains a key-type argument. The proposed form is
-  `post_quantum = TRUE` as the default, matching age 1.4.0. This is ADR 003's
-  open question 1, for the maintainer to decide.
+- `age_keygen()` gains `post_quantum = TRUE` as the default, matching age
+  1.4.0; `post_quantum = FALSE` gives X25519. Recipients grow to about 1,950
+  characters, and age before 1.3.0 cannot encrypt to them: a breaking change
+  in `NEWS.md`.
 - The documentation says which keys are post-quantum. No runtime warning is
   printed for X25519, as in age's Go and Rust libraries.
 - The error classes and the secrecy rules are unchanged.

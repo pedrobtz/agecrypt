@@ -93,7 +93,7 @@ the Windows system header.
 - SSH keys, plugins, and hardware recipients require native stanza support
   and are intentionally out of scope. Software post-quantum (`mlkem768x25519`)
   recipients are planned natively for 0.2.0
-  ([ADR 003](.agents/decisions/003-post-quantum-recipients.md), proposed).
+  ([ADR 003](.agents/decisions/003-post-quantum-recipients.md), accepted).
 
 See [`.agents/conventions.md`](.agents/conventions.md) and
 [`.agents/testing.md`](.agents/testing.md) for the detailed rules.

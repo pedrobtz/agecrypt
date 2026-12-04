@@ -10,12 +10,12 @@ describes the target behaviour, and
 
 Parent issue: [#81](https://github.com/pedrobtz/agecrypt/issues/81). A minor
 release: it adds a recipient and identity type, and the
-[ADR 003](decisions/003-post-quantum-recipients.md#open-questions)
-recommendation changes the `age_keygen()` default.
+[ADR 003](decisions/003-post-quantum-recipients.md#decisions)
+makes post-quantum keys the `age_keygen()` default.
 
-**Gate.** ADR 003 accepted (closes
-[#79](https://github.com/pedrobtz/agecrypt/issues/79)). Stage 4 also needs
-open question 1, the `age_keygen()` default, answered.
+**Gate.** Met 2026-12-04: ADR 003 accepted (closes
+[#79](https://github.com/pedrobtz/agecrypt/issues/79)), with
+`post_quantum = TRUE` as the `age_keygen()` default.
 
 Every stage adds native code, so every stage runs at the `full` CI tier with
 the `full-ci` label. Each one changes compiled code and the gctorture caller
@@ -134,10 +134,11 @@ code stage). Includes
 - `recipients=`, `identities=`, `age_identity()` and `age_pubkey()` take
   post-quantum keys. Mixed post-quantum and X25519 recipients raise
   `age_error_recipient`.
-- `age_keygen()` gets the key type decided in ADR 003, open question 1.
+- `age_keygen()` gains `post_quantum = TRUE`, the default (ADR 003,
+  decision 1); `post_quantum = FALSE` gives X25519.
 - Documentation: roxygen for the key functions and the README say which keys
-  are post-quantum and that passphrase mode already is. `NEWS.md` has `## New features`, plus `## Breaking changes` if
-  the default changes.
+  are post-quantum and that passphrase mode already is. `NEWS.md` has `## New features` and `## Breaking changes`
+  for the new `age_keygen()` default.
 - `tools/ci/platform.sh` installs a pinned, checksum-verified reference age
   release binary (>= 1.4.0) in place of the apt package.
   `test-interop-live.R` covers post-quantum in both directions, and the

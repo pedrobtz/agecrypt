@@ -7,7 +7,7 @@ after the implementation changes.
 |---|---|---|
 | [001](001-native-agec-backend.md) | Accepted | Use one vendored native agec backend |
 | [002](002-public-api-shape.md) | Accepted | Use explicit, type-stable, age-oriented R APIs |
-| [003](003-post-quantum-recipients.md) | Proposed | Support post-quantum `mlkem768x25519` recipients; extends 001 and 002 |
+| [003](003-post-quantum-recipients.md) | Accepted | Support post-quantum `mlkem768x25519` recipients; extends 001 and 002 |
 
 ## Format
 

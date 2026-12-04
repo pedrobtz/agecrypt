@@ -1,10 +1,10 @@
 # ADR 003: Support post-quantum `mlkem768x25519` recipients
 
-- **Status:** Proposed
-- **Recorded:** 2026-12-04
+- **Status:** Accepted
+- **Recorded:** 2026-12-04; accepted 2026-12-04, with both decisions below
 - **Extends:** [001](001-native-agec-backend.md) and
   [002](002-public-api-shape.md), which put post-quantum recipients out of
-  scope. Once accepted, the post-quantum line of their out-of-scope lists is
+  scope. The post-quantum line of their out-of-scope lists is
   superseded by this record. Everything else they list stays out.
 - **Tracks:** [#79](https://github.com/pedrobtz/agecrypt/issues/79), release
   [v0.2.0 (#81)](https://github.com/pedrobtz/agecrypt/issues/81)
@@ -89,12 +89,12 @@ Secrecy rules carry over to the new key type. Post-quantum secret keys are
 held in the same opaque native allocation and scrubbed in the same way. Key
 files are still read in C. No message, print method or coercion shows them.
 
-## Open questions
+## Decisions
 
-The maintainer decides these before Stage 4. Each one has a recommendation.
+The maintainer accepted both recommendations on 2026-12-04.
 
 1. **`age_keygen()` key type and default.**
-   - *Recommendation:* add a `post_quantum = TRUE` argument and make
+   - *Decided:* add a `post_quantum = TRUE` argument and make
      post-quantum the default, as age 1.4.0 did. `post_quantum = FALSE` gives
      X25519.
    - *Why the change is acceptable:* existing calls keep working and return a
@@ -103,7 +103,7 @@ The maintainer decides these before Stage 4. Each one has a recommendation.
      characters, for a 1,216-byte public key), and age before 1.3.0 cannot
      encrypt to it. Both go under `## Breaking changes` in `NEWS.md`.
 2. **Waiting for upstream.**
-   - *Recommendation:* do not block on agec upstream. Build layer 3 on the
+   - *Decided:* do not block on agec upstream. Build layer 3 on the
      fork either way.
    - If upstream answers #78 with its own plan before Stage 3, follow it
      instead.
