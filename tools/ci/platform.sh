@@ -11,8 +11,27 @@ case "$os" in
     age --version
     echo "::endgroup::"
 
+    # src/mlkem/ is vendored unmodified; PROVENANCE pins every byte.
+    echo "::group::Vendored mlkem-native matches PROVENANCE"
+    bash tools/verify-vendored-mlkem.sh
+    echo "::endgroup::"
+
     echo "::group::Install agecrypt"
     R CMD INSTALL --preclean .
+    echo "::endgroup::"
+
+    # CRAN refuses compiled code that can end R or write past its console,
+    # vendored code included. The install leaves its objects in src/.
+    echo "::group::No forbidden symbols in the compiled objects"
+    bad="$(find src -name '*.o' -exec nm -u {} + |
+      awk '{print $NF}' | sed 's/@.*//' |
+      grep -Ex '_?(exit|_exit|_Exit|abort|printf|vprintf|puts|putchar|fprintf|vfprintf|fputs|fputc|fwrite|perror|rand|srand|random|srandom|stdout|stderr)' |
+      sort -u || true)"
+    if [ -n "$bad" ]; then
+      echo "forbidden symbols: $bad" >&2
+      exit 1
+    fi
+    find src -name '*.o' | wc -l | xargs echo "objects scanned:"
     echo "::endgroup::"
 
     # Reference age must read the ciphertext and key files agecrypt writes.
