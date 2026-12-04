@@ -27,7 +27,7 @@ also adds its [assurance.md](assurance.md) rows in the same pull request.
 ### Stage 1 — ML-KEM-768 backend
 
 Issue [#82](https://github.com/pedrobtz/agecrypt/issues/82). CI: full
-(new vendored library). Done 2026-12-04 in PR-PLACEHOLDER.
+(new vendored library). Done 2026-12-04 in [#89](https://github.com/pedrobtz/agecrypt/pull/89).
 
 Vendor mlkem-native at a pinned release (v2.1.0 or later):
 
