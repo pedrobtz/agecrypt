@@ -15,6 +15,7 @@ agents. This directory contains the detailed references linked from it.
 | [assurance.md](assurance.md) | Adding a boundary, long-lived object or limit, or closing an `assurance` gap |
 | [release-process.md](release-process.md) | Preparing checks, CRAN metadata, or a release |
 | [vendoring-agec.md](vendoring-agec.md) | Updating `src/agec/` or working with the `pedrobtz/agec` mirror |
+| [vendoring-mlkem.md](vendoring-mlkem.md) | Updating `src/mlkem/` (mlkem-native) or its build configuration |
 | [decisions/](decisions/README.md) | Reviewing the rationale behind durable architecture and API choices |
 
 ## Maintenance rules
