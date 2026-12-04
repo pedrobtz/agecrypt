@@ -11,7 +11,9 @@ review against it:
   round trip returned different bytes. Encryption is now byte-transparent.
 
 It also reads armor as the age specification allows (CRLF line endings,
-surrounding whitespace, no final newline), allocates the identity object
+surrounding whitespace bounded as the reference implementation bounds it, no
+final newline), no longer quotes an unrecognised identity string, which may be
+a secret key, in its error message, allocates the identity object
 before any secret key is parsed, so an allocation failure in R cannot leave
 key material unscrubbed, and scrubs the old copy whenever an internal buffer
 holding keys or plaintext grows.
