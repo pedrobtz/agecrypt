@@ -9,7 +9,7 @@
 <!-- badges: end -->
 
 An idiomatic R interface to the
-[**age**](https://github.com/C2SP/C2SP/blob/main/age.md) file encryption
+[**age**](https://c2sp.org/age@v1.0.0) file encryption
 format. Encrypt and decrypt raw vectors, files, and strings — to
 public-key recipients or with a passphrase — with optional ASCII armor.
 
@@ -243,7 +243,7 @@ sequential use is unaffected.
 
 ## See also
 
-- The [age specification](https://github.com/C2SP/C2SP/blob/main/age.md)
+- The [age specification](https://c2sp.org/age@v1.0.0)
 - The reference [`age`](https://github.com/FiloSottile/age) CLI
 - [`awesome-age`](https://github.com/FiloSottile/awesome-age) — other
   implementations and tools

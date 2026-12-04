@@ -1,9 +1,9 @@
 ## Resubmission
 
 The pretest could not reach https://age-encryption.org/v1 (connection
-reset). That address only redirects to the age specification on GitHub, so
-DESCRIPTION, the package help page and README now link the specification
-directly: https://github.com/C2SP/C2SP/blob/main/age.md
+reset). DESCRIPTION, the package help page and README now link the
+version of the age specification the package implements, at its canonical
+address: https://c2sp.org/age@v1.0.0
 
 ## Submission notes
 

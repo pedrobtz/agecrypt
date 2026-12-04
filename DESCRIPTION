@@ -17,7 +17,7 @@ Authors@R: c(
            comment = "'scrypt-jane', source of src/agec/crypto/scrypt.c")
   )
 Description: An idiomatic R interface to the 'age' file encryption format
-    (<https://github.com/C2SP/C2SP/blob/main/age.md>), backed by a vendored
+    (<https://c2sp.org/age@v1.0.0>), backed by a vendored
     copy of the 'agec' C implementation (<https://git.sr.ht/~min/agec>).
     Encrypt and decrypt raw vectors, files, and strings for one or more X25519
     recipients or with a passphrase, with optional ASCII armor. Cryptography
