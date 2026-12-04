@@ -251,7 +251,7 @@ keybuf_push(struct keybuf *kb, const char *s)
 		return 0;
 	if(kb->n == kb->cap) {
 		R_xlen_t ncap = kb->cap ? kb->cap * 2 : 4;
-		p = realloc(kb->keys, (usize)ncap * 32);
+		p = wiperealloc(kb->keys, (usize)kb->cap * 32, (usize)ncap * 32);
 		if(p == NULL)
 			return -1;
 		kb->keys = p;
@@ -316,7 +316,7 @@ slurp_keyfile(const char *path, usize *lenout, char *msg, usize msgcap)
 			return NULL;
 		}
 		if(len == cap - 1) {
-			p = realloc(buf, cap * 2);
+			p = wiperealloc(buf, cap, cap * 2);
 			if(p == NULL) {
 				wipe(buf, cap);
 				free(buf);
@@ -413,6 +413,7 @@ age_c_keygen(void)
 	eclear();
 	ext = PROTECT(id_new());             /* allocate before the secret exists */
 	if(!randombuf(priv, 32)) {
+		wipe(priv, sizeof(priv));    /* a partial fill is still a secret (#63) */
 		UNPROTECT(1);
 		return result_err("internal", "failed to generate private key");
 	}

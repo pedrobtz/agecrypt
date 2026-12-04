@@ -11,6 +11,7 @@ on:
     paths:
       - 'src/**'
       - 'fuzz/**'
+      - 'tests/testthat/fixtures/testkit/**'
       - '.github/workflows/fuzz.yaml'
   schedule:
     - cron: '10 0 * * 0'  # weekly, Sundays
@@ -36,41 +37,31 @@ jobs:
       - name: Build fuzz targets
         run: CC=clang ./fuzz/build.sh
 
-      # Enrich the corpus with the real age test vectors (C2SP CCTV / testkit)
-      # at runtime, so we neither depend on nor redistribute them. C2SP/CCTV is
-      # untagged, so we pin an immutable commit SHA for reproducibility (update
-      # it to refresh the vector set). A fetch failure degrades to the committed
-      # seeds via continue-on-error.
-      - name: Fetch age test vectors (C2SP CCTV, pinned)
-        continue-on-error: true
-        uses: actions/checkout@v4
-        with:
-          repository: C2SP/CCTV
-          ref: 1e3d2860d46e94e777e1b17c7a6f2436387e3ecc # 2026-06-05
-          path: cctv
-          persist-credentials: false
-
-      # The vector files are "key: value" metadata, a blank line, then the raw
-      # ciphertext; extract the bodies to use as seeds.
-      - name: Extract CCTV vector bodies
-        continue-on-error: true
+      # Seed from the complete C2SP CCTV age testkit committed in
+      # tests/testthat/fixtures/testkit/ (#66): no network fetch, so the seeds
+      # cannot silently shrink to the handful in fuzz/seeds/. Each vector is
+      # "key: value" metadata, a blank line, then the ciphertext, which some
+      # vectors store zlib-compressed.
+      - name: Extract the testkit vector bodies
         run: |
           mkdir -p corpus_cctv
           python3 - <<'PY'
-          import glob, os
+          import glob, os, sys, zlib
           n = 0
-          for f in glob.glob("cctv/age/testdata/*"):
-              if not os.path.isfile(f):
-                  continue
+          for f in sorted(glob.glob("tests/testthat/fixtures/testkit/*")):
               data = open(f, "rb").read()
               i = data.find(b"\n\n")
               if i < 0:
-                  continue
-              body = data[i + 2:]
+                  sys.exit(f"no blank line in {f}")
+              meta, body = data[:i], data[i + 2:]
+              if b"\ncompressed: zlib" in b"\n" + meta:
+                  body = zlib.decompress(body)
               if body:
                   open(os.path.join("corpus_cctv", os.path.basename(f)), "wb").write(body)
                   n += 1
-          print(f"extracted {n} CCTV vector bodies")
+          print(f"extracted {n} testkit vector bodies")
+          if n < 140:
+              sys.exit(f"expected at least 140 testkit seeds, got {n}")
           PY
 
       - name: Fuzz the X25519 decrypt path

@@ -142,6 +142,12 @@ One C-side allocation stores all identities held by the object.
 - Unix and macOS use `getentropy()` or `arc4random_buf()`.
 - Windows uses `BCryptGenRandom()` and links `-lbcrypt`.
 
+It also holds `wiperealloc()`, which grows a buffer by allocating, copying,
+then wiping and freeing the old block. Package-owned buffers that may hold
+secrets or plaintext (the key buffer, the key-file buffer, the in-memory
+streams) grow only through it: plain `realloc()` may free the old block
+unscrubbed (#63).
+
 There is no OpenSSL runtime dependency. Compiled objects must not call
 `exit()` or `abort()` and must not write to standard streams. The upstream CLI
 drivers that do those things are not compiled.

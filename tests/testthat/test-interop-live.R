@@ -3,9 +3,10 @@
 # other direction, so this runs the reference CLI. It is a test oracle only,
 # never a runtime backend.
 #
-# Skipped on CRAN and when `age`/`age-keygen` are not on PATH. CI's
-# `platforms` job installs them and sets AGECRYPT_INTEROP_LIVE=true, which
-# turns a missing CLI into a failure rather than a silent skip.
+# Runs `age`/`age-keygen`, or `rage`/`rage-keygen` when only those are on
+# PATH; skipped on CRAN and when neither is. CI's `platforms` job installs
+# `age` and sets AGECRYPT_INTEROP_LIVE=true, which turns a missing CLI into a
+# failure rather than a silent skip.
 
 test_that("reference age decrypts agecrypt ciphertext across the size edges", {
   skip_unless_reference_age()

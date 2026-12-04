@@ -27,6 +27,26 @@ case "$os" in
       stopifnot(sum(res$failed) == 0, !any(res$error), sum(res$skipped) == 0)
     '
     echo "::endgroup::"
+
+    # The whole suite in a random order (#66), as `devtools::test(shuffle =
+    # TRUE)` runs it locally. testthat shuffles with sample(), so the printed
+    # seed replays a failing order: AGECRYPT_SHUFFLE_SEED=<seed>.
+    echo "::group::Whole suite, shuffled"
+    NOT_CRAN=true Rscript -e '
+      library(testthat); library(agecrypt)
+      seed <- Sys.getenv("AGECRYPT_SHUFFLE_SEED")
+      seed <- if (nzchar(seed)) as.integer(seed) else sample.int(1e6, 1L)
+      cat("shuffle seed:", seed, "\n")
+      set.seed(seed)
+      res <- as.data.frame(test_dir(
+        "tests/testthat",
+        reporter = "summary", package = "agecrypt", load_package = "installed",
+        shuffle = TRUE, stop_on_failure = FALSE
+      ))
+      cat("expectations:", sum(res$nb), "\n")
+      stopifnot(sum(res$nb) > 1000, sum(res$failed) == 0, !any(res$error))
+    '
+    echo "::endgroup::"
     ;;
   *)
     echo "no per-OS checks for $os"

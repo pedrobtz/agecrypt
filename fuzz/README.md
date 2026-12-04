@@ -62,11 +62,12 @@ that touch `src/` or `fuzz/`, a longer pass weekly, and on demand
 (`workflow_dispatch`). A crash fails the job and uploads the reproducer, which
 you can replay locally with `fuzz/fuzz_decrypt crash-decrypt-<hash>`.
 
-To seed from the full real vector set without committing third-party files, the
-workflow fetches the C2SP CCTV age testdata at runtime and extracts the
-ciphertext bodies. C2SP/CCTV is untagged, so it is pinned to an immutable commit
-SHA in the workflow (bump it to refresh the vectors); a fetch failure degrades
-to the committed `seeds/`.
+Besides `seeds/`, the workflow seeds from the complete C2SP CCTV age testkit
+committed in `tests/testthat/fixtures/testkit/`, extracting (and, where a
+vector says `compressed: zlib`, inflating) each ciphertext body. Nothing is
+fetched, and the job fails if fewer than 140 seeds come out, so the corpus
+cannot silently shrink to `seeds/`. A change to the testkit triggers the
+pull-request run.
 
 The local standalone driver is a smoke test only; coverage-guided fuzzing (which
 actually explores deep states) is the CI/OSS-Fuzz job.

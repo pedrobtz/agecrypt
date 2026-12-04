@@ -162,12 +162,12 @@ package-owned files and the Makevars layout.
   weekly and on dispatch, failing each allocation of
   `tools/alloc-exercise.R` in turn.
 - `fuzz.yaml` is the package's own: libFuzzer under ASan+UBSan over the two
-  decrypt targets, 120 s on pushes and pull requests that touch `src/` or
-  `fuzz/`, 900 s weekly. It gates with a `paths` filter rather than
-  `changes.yml`.
+  decrypt targets, seeded from the committed testkit, 120 s on pull requests
+  that touch `src/`, `fuzz/` or the testkit, 900 s weekly. It gates with a
+  `paths` filter rather than `changes.yml`.
 - `pkgdown.yaml` is r-lib's example workflow, not an r-actions caller.
-- Valgrind suppressions in `tools/valgrind.supp` cover only leaks in
-  third-party libraries loaded by the test suite, never agecrypt's own code.
+- Valgrind runs without suppressions; a future one may cover only a
+  third-party library loaded by the suite, never agecrypt's own code.
 - `assurance.yaml` calls r-actions' `assurance.yml`, which holds
   [`.agents/assurance.md`](.agents/assurance.md) to the shared standard. Every
   open gap there has an `assurance` issue.

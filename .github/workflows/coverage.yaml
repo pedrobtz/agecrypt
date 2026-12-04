@@ -24,3 +24,6 @@ jobs:
       # goes to gh-pages, which already takes the pkgdown deploy's pushes.
       badge-branch: gh-pages
       badge-path: badges/coverage.svg
+      # A little under the 82.7% of 2026-12-03 (R and native, src/agec
+      # included), so a change that drops coverage goes red (#66).
+      fail-under: 81

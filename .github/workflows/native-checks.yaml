@@ -35,10 +35,11 @@ jobs:
   valgrind:
     uses: pedrobtz/r-actions/.github/workflows/valgrind.yml@v1
     with:
-      suppressions: tools/valgrind.supp
+      # No suppressions: the only ones covered the openssl R package's
+      # libcrypto, which the suite stopped loading in #66.
       # r-actions' default plus --show-leak-kinds, so an indirect or possible
       # leak prints its allocation stack instead of a bare total. Without it,
-      # #31 (a libcrypto block, now suppressed) took a second run to attribute.
+      # #31 (a libcrypto block) took a second run to attribute.
       valgrind-opts: "--leak-check=full --show-leak-kinds=definite,indirect,possible --track-origins=yes --num-callers=30"
       profile: auto
 
@@ -55,6 +56,9 @@ jobs:
 
   # Report-only until the first run's findings are triaged. Findings in the
   # vendored agec sources are listed but not gated on.
+  # `exclude` still analyses src/agec, armor reader included, and lists its
+  # findings under their own heading; it only keeps them from gating. (`skip`
+  # is the input that would stop the analysis.)
   analyzers:
     uses: pedrobtz/r-actions/.github/workflows/analyzers.yml@v1
     with:

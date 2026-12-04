@@ -11,9 +11,10 @@ review against it:
   round trip returned different bytes. Encryption is now byte-transparent.
 
 It also reads armor as the age specification allows (CRLF line endings,
-surrounding whitespace, no final newline), and allocates the identity object
+surrounding whitespace, no final newline), allocates the identity object
 before any secret key is parsed, so an allocation failure in R cannot leave
-key material unscrubbed.
+key material unscrubbed, and scrubs the old copy whenever an internal buffer
+holding keys or plaintext grows.
 
 The vendored 'agec' C library carries these fixes; provenance and all local
 changes are recorded in inst/COPYRIGHTS.

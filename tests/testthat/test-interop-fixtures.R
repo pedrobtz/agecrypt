@@ -54,7 +54,8 @@ test_that("we decrypt reference-age ciphertext across a boundary-crossing size s
   # is reconstructed from the file name, so only the ciphertext is committed.
   sweep <- file.path(interop_dir, "sweep")
   files <- list.files(sweep, pattern = "\\.age$", full.names = TRUE)
-  expect_gt(length(files), 0L)
+  # 9 sizes, binary and armored: every committed fixture must be there (#64)
+  expect_length(files, 18L)
   id <- age_identity(ref_key)
   for (f in files) {
     n <- as.integer(sub("^size-(\\d+)-(bin|arm)\\.age$", "\\1", basename(f)))

@@ -155,4 +155,20 @@ test_that("R guards report their own messages (#57)", {
       age_keygen(existing)
     }
   )
+  expect_snapshot(error = TRUE, {
+    age_encrypt_text("x", recipients = p$rec, armor = FALSE)
+  })
+  # the C layer would refuse these too, with another message: the snapshot
+  # shows the R guard answered (#65)
+  plain <- file.path(dir, "plain.bin")
+  writeBin(as.raw(1), plain)
+  expect_snapshot(
+    error = TRUE,
+    transform = function(x) gsub(dir, "<tmp>", x, fixed = TRUE),
+    {
+      age_encrypt_file_passphrase(file.path(dir, "nope"), passphrase = "pw")
+      age_decrypt_file_passphrase(file.path(dir, "nope.age"), passphrase = "pw")
+      age_decrypt_file_passphrase(plain, passphrase = "pw")
+    }
+  )
 })

@@ -115,8 +115,11 @@ nothing.
 Add the `full-ci` label to a pull request to run the full profile before
 merging. Do this for native changes: ASan and valgrind do not run otherwise.
 
-Valgrind suppressions live in `tools/valgrind.supp`. They cover only leaks in
-third-party libraries loaded by the test suite, never agecrypt's own code.
+The valgrind job runs without suppressions. The only ones ever needed covered
+the `openssl` R package's libcrypto, used for the testkit's SHA-256 until
+#66 replaced it with `tools::sha256sum()` and a base-R fallback. If a
+third-party library loaded by the suite ever needs one, scope it to that
+library, never to agecrypt's own code.
 
 ## Change-specific expectations
 

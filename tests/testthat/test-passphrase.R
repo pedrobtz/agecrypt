@@ -163,3 +163,24 @@ test_that("file passphrase round-trips straddle the buffer and chunk edges", {
     }
   }
 })
+
+test_that("file passphrase paths refuse a missing input and an uninferable output (#65)", {
+  dir <- withr::local_tempdir()
+  missing <- file.path(dir, "nope.txt")
+  expect_error(
+    age_encrypt_file_passphrase(missing, passphrase = "pw", log_n = test_log_n),
+    class = "age_error_io"
+  )
+  expect_error(
+    age_decrypt_file_passphrase(missing, passphrase = "pw"),
+    class = "age_error_io"
+  )
+  # an input not ending in .age gives no output name to infer
+  f <- file.path(dir, "data.bin")
+  writeBin(charToRaw("x"), f)
+  expect_error(
+    age_decrypt_file_passphrase(f, passphrase = "pw"),
+    class = "age_error_io"
+  )
+  expect_identical(list.files(dir), "data.bin")
+})

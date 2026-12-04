@@ -3,6 +3,7 @@
 #include "platform.h"
 
 #include <errno.h>
+#include <stdlib.h>
 #include <string.h>
 
 /*
@@ -30,6 +31,23 @@ void
 eclear(void)
 {
 	ebuf[0] = '\0';
+}
+
+/* See src/platform.h. */
+void *
+wiperealloc(void *old, usize oldcap, usize newcap)
+{
+	void *p;
+
+	p = malloc(newcap);
+	if(p == NULL)
+		return NULL;
+	if(old != NULL) {
+		memcpy(p, old, oldcap < newcap ? oldcap : newcap);
+		wipe(old, oldcap);
+		free(old);
+	}
+	return p;
 }
 
 /*

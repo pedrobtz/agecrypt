@@ -29,6 +29,6 @@ jobs:
       # Quick on pull requests. Full on the weekly schedule, on a manual
       # dispatch, and on a pull request labelled `full-ci`.
       profile: auto
-      # Every Suggests (askpass, openssl, testthat, withr) must degrade
+      # Every Suggests (askpass, testthat, withr) must degrade
       # cleanly when absent, as on CRAN's NOSUGGESTS flavor.
       nosuggests: true

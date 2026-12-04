@@ -111,11 +111,17 @@ test_that("the key-file size cap sits at 1 MiB, straddled byte for byte", {
 test_that("the scrypt work factor is bounded in C, not only in R", {
   # agec computes `1 << cost` on an int, so an out-of-range cost reaching the
   # backend is undefined behaviour. The R layer checks first; C must too.
-  for (bad in list(NA_integer_, 0L, 1L, 23L, 99L, .Machine$integer.max)) {
+  for (bad in list(NA_integer_, 0L, 1L, 99L, .Machine$integer.max)) {
     res <- .Call(C_age_c_encrypt_passphrase, charToRaw("x"), "pw", FALSE, bad)
     expect_identical(res[[1L]], "encrypt")
     expect_match(res[[2L]], "work factor out of range")
   }
+  # 23, one past the bound, without a passphrase: the bound is checked before
+  # the passphrase is read, so a bound loosened by one fails at once on the
+  # NULL instead of starting an 8 GiB scrypt that hangs the suite (#64).
+  res <- .Call(C_age_c_encrypt_passphrase, charToRaw("x"), NULL, FALSE, 23L)
+  expect_identical(res[[1L]], "encrypt")
+  expect_match(res[[2L]], "work factor out of range")
   # in-range factors still work, the lower bound included; 22 is the upper
   # bound but costs 4 GiB of scrypt memory, so it is covered by the 23 reject
   # here and the scrypt_work_factor_23 vector on decrypt
@@ -159,9 +165,27 @@ test_that("recipient parsing type-checks before allocating", {
 test_that("identity parsing type-checks its arguments", {
   expect_identical(.Call(C_age_c_identity_parse, 1L, TRUE)[[1L]], "identity")
   expect_identical(.Call(C_age_c_identity_parse, "x", "x")[[1L]], "identity")
-  # mismatched lengths must not read past the logical vector
+  # mismatched lengths must not read past the logical vector. Two valid inline
+  # keys, so the length check is the only thing that can reject them (#64).
+  kf <- withr::local_tempfile()
+  keys <- vapply(
+    1:2,
+    function(i) {
+      age_keygen(kf, overwrite = TRUE)
+      grep("^AGE-SECRET-KEY-1", readLines(kf), value = TRUE)
+    },
+    ""
+  )
+  ok <- .Call(C_age_c_identity_parse, keys, c(FALSE, FALSE))
+  expect_identical(ok[[1L]], "") # sanity: the same keys, lengths matching
+  # isfile shorter than items: without the check this reads past the vector
+  # (ASan sees it); longer: without the check the call succeeds outright
   expect_identical(
-    .Call(C_age_c_identity_parse, c("a", "b"), TRUE)[[1L]],
+    .Call(C_age_c_identity_parse, keys, FALSE)[[1L]],
+    "identity"
+  )
+  expect_identical(
+    .Call(C_age_c_identity_parse, keys[1], c(FALSE, TRUE))[[1L]],
     "identity"
   )
   expect_identical(
