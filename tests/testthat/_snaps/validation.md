@@ -30,7 +30,7 @@
       age_identity("not-a-key-or-a-file")
     Condition
       Error in `as_age_identity()`:
-      ! not an inline secret key or an existing key file: not-a-key-or-a-file
+      ! `identities[[1]]` is not an inline secret key or an existing key file
 
 ---
 

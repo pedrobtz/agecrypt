@@ -152,11 +152,13 @@ as_age_identity <- function(x) {
   is_file <- !inline & file.exists(x)
   bad <- which(!inline & !is_file)
   if (length(bad) > 0L) {
+    # By position only: the string may itself be a secret (a post-quantum,
+    # lowercased or indented key), and the message is printed.
     age_abort(
       "identity",
       sprintf(
-        "not an inline secret key or an existing key file: %s",
-        x[bad[1L]]
+        "`identities[[%d]]` is not an inline secret key or an existing key file",
+        bad[1L]
       )
     )
   }
