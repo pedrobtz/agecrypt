@@ -4,7 +4,10 @@
 # io.h: with -Iagec on the angle-bracket path, the system <unistd.h>/<fcntl.h>'s
 # internal #include <io.h> would resolve to agec/io.h instead of the real Win32
 # <io.h>, breaking the build. -iquote keeps <...> resolving to system headers.
-PKG_CPPFLAGS = -iquote agec -iquote agec/crypto
+# `-iquote .` lets the vendored mlkem-native find the package's own
+# src/mlkem_config.h, which it includes by name through MLK_CONFIG_FILE
+# (src/mlkem.h, src/mlkem768.c).
+PKG_CPPFLAGS = -iquote . -iquote agec -iquote agec/crypto
 
 OBJECTS = \
 	init.o \
@@ -12,6 +15,7 @@ OBJECTS = \
 	memio.o \
 	platform.o \
 	fileio.o \
+	mlkem768.o \
 	agec/agecore.o \
 	agec/base64.o \
 	agec/bech32.o \
