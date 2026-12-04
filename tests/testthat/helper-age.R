@@ -25,3 +25,31 @@ read_vector <- function(path) {
   }
   list(meta = kv, body = body)
 }
+
+# Hex string to raw vector, for the ML-KEM fixtures.
+hex_raw <- function(h) {
+  i <- seq.int(1L, nchar(h), by = 2L)
+  as.raw(strtoi(substring(h, i, i + 1L), 16L))
+}
+
+# Read a fixtures/mlkem/ TSV file (NIST ACVP vectors, one row per test).
+read_mlkem_tsv <- function(name) {
+  utils::read.delim(
+    test_path("fixtures", "mlkem", name),
+    colClasses = "character"
+  )
+}
+
+# Read a CCTV ML-KEM file of `name = hex` lines into a named list of raws.
+read_mlkem_cctv <- function(name) {
+  lines <- readLines(test_path("fixtures", "mlkem", name))
+  lines <- lines[nzchar(lines)]
+  vals <- lapply(sub("^[^=]* = ", "", lines), hex_raw)
+  stats::setNames(vals, sub(" = .*", "", lines))
+}
+
+# The test-only ML-KEM-768 entry points; each returns the (status, payload)
+# pair, so a test sees exactly what C returned.
+mlkem_keygen <- function(seed) .Call(C_age_c_mlkem768_keygen, seed)
+mlkem_encaps <- function(ek, m) .Call(C_age_c_mlkem768_encaps, ek, m)
+mlkem_decaps <- function(dk, ct) .Call(C_age_c_mlkem768_decaps, dk, ct)
