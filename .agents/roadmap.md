@@ -18,14 +18,16 @@ makes post-quantum keys the `age_keygen()` default.
 `post_quantum = TRUE` as the `age_keygen()` default.
 
 Every stage adds native code, so every stage runs at the `full` CI tier with
-the `full-ci` label. Each one changes compiled code and the gctorture caller
-runs daily while the release is open. Each stage also adds its
-[assurance.md](assurance.md) rows in the same pull request.
+the `full-ci` label. gctorture is a job of `native-checks.yaml` here, not a
+caller of its own, and the full profile runs it at step 20, so each stage's
+pull request gets the step-20 run with the rest of the full set (recorded
+2026-12-04; there is no separate daily schedule to switch on). Each stage
+also adds its [assurance.md](assurance.md) rows in the same pull request.
 
 ### Stage 1 — ML-KEM-768 backend
 
 Issue [#82](https://github.com/pedrobtz/agecrypt/issues/82). CI: full
-(new vendored library).
+(new vendored library). Done 2026-12-04 in [#89](https://github.com/pedrobtz/agecrypt/pull/89).
 
 Vendor mlkem-native at a pinned release (v2.1.0 or later):
 
@@ -53,9 +55,20 @@ Exit criteria:
 
 | Behaviour | Oracle | Test file |
 | --- | --- | --- |
-| keygen, encaps and decaps byte-exact | C2SP CCTV ML-KEM-768 vectors, committed with provenance | `test-mlkem.R` |
-| decaps of a modified ciphertext gives the implicit-rejection key | CCTV unlucky and modified vectors | `test-mlkem.R` |
-| bad lengths and types never crash | binding-hardening style direct `.Call`s | `test-binding-hardening.R` |
+| keygen, encaps and decaps byte-exact | NIST ACVP FIPS 203 vectors, ML-KEM-768 groups, committed with provenance | `test-mlkem.R` |
+| decaps of a modified ciphertext gives the implicit-rejection key | ACVP modified-ciphertext vectors; CCTV strcmp vector | `test-mlkem.R` |
+| encapsulation and decapsulation key checks | ACVP key-check vectors; all 780 CCTV modulus vectors | `test-mlkem.R` |
+| rejection sampling past 575 XOF bytes | CCTV unlucky vector (encaps and decaps) | `test-mlkem.R` |
+| many seeded keys, random ciphertexts | Go `crypto/mlkem` accumulated hashes, 100 and 10 000 iterations | `test-mlkem.R` |
+| bad lengths and types never crash | binding-hardening style direct `.Call`s, each size at length - 1 and + 1 | `test-binding-hardening.R` |
+
+**Deviation, 2026-12-04.** The C2SP CCTV ML-KEM key-generation and
+accumulated vectors were planned as the main oracle, but they follow the
+FIPS 203 draft: its key generation hashes `d` where the final standard
+hashes `d || k`, so a correct final implementation cannot match them.
+NIST's ACVP vectors for final FIPS 203 replace them, with Go's accumulated
+hashes for breadth. CCTV's strcmp, unlucky and modulus answers did not
+change and are kept.
 
 ### Stage 2 — HPKE with MLKEM768-X25519
 

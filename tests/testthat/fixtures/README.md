@@ -45,3 +45,28 @@ required on CRAN check machines. Regenerate (or refresh against a newer `age`)
 with `tools/gen-interop-fixtures.R`, which also asserts the reverse direction —
 that reference `age` decrypts ciphertext this package produces — as a one-time
 offline check that cannot be captured as a static fixture.
+
+## `mlkem/`
+
+ML-KEM-768 known answers for the vendored mlkem-native, used by
+`test-mlkem.R`. `tools/gen-mlkem-fixtures.sh` regenerates every file from the
+pinned commits below.
+
+- `acvp-*.tsv`: NIST's ACVP vectors for final FIPS 203
+  (`usnistgov/ACVP-Server`, `gen-val/json-files`, commit
+  `c719d09ba78c58c8a2083f0967c23fafb2e088bc`), the `ML-KEM-768` groups of
+  `ML-KEM-keyGen-FIPS203` and `ML-KEM-encapDecap-FIPS203`
+  (`internalProjection.json`), one test per row with hex fields: key
+  generation from `d` and `z` (25), encapsulation with given `m` (25),
+  decapsulation of valid and modified ciphertexts (10), and the
+  encapsulation- and decapsulation-key checks (10 each). A work of the
+  United States government.
+- `cctv-strcmp-768.txt`, `cctv-unlucky-768.txt`, `cctv-modulus-768.txt.gz`:
+  copied unmodified from C2SP CCTV (`ML-KEM/`, commit
+  `f086168f404dd08d093929bc45e5c25cd1fb1a05`), CC0 1.0. These vectors target
+  the FIPS 203 draft. Only their encapsulation, decapsulation and modulus
+  answers are used, which the final standard did not change; their `d` and
+  `z` are not used, because final key generation hashes `d || k` where the
+  draft hashed `d`. For the same reason CCTV's accumulated hashes are not
+  used; `test-mlkem.R` takes the accumulated hashes for final FIPS 203 from
+  Go's `crypto/mlkem` tests (`TestAccumulated`).

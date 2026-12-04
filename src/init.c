@@ -17,6 +17,10 @@ extern SEXP age_c_encrypt_passphrase(SEXP data, SEXP pass, SEXP armor, SEXP logn
 extern SEXP age_c_decrypt_passphrase(SEXP data, SEXP pass);
 extern SEXP age_c_encrypt_path_passphrase(SEXP inpath, SEXP outpath, SEXP pass, SEXP armor, SEXP logn, SEXP overwrite);
 extern SEXP age_c_decrypt_path_passphrase(SEXP inpath, SEXP outpath, SEXP pass, SEXP overwrite);
+extern SEXP age_c_mlkem768_keygen(SEXP seed);
+extern SEXP age_c_mlkem768_encaps(SEXP ek, SEXP m);
+extern SEXP age_c_mlkem768_decaps(SEXP dk, SEXP ct);
+extern SEXP age_c_mlkem768_accumulated(SEXP n);
 
 static const R_CallMethodDef CallEntries[] = {
 	{"age_c_keygen",          (DL_FUNC) &age_c_keygen,          0},
@@ -32,6 +36,10 @@ static const R_CallMethodDef CallEntries[] = {
 	{"age_c_decrypt_passphrase",      (DL_FUNC) &age_c_decrypt_passphrase,      2},
 	{"age_c_encrypt_path_passphrase", (DL_FUNC) &age_c_encrypt_path_passphrase, 6},
 	{"age_c_decrypt_path_passphrase", (DL_FUNC) &age_c_decrypt_path_passphrase, 4},
+	{"age_c_mlkem768_keygen",       (DL_FUNC) &age_c_mlkem768_keygen,       1},
+	{"age_c_mlkem768_encaps",       (DL_FUNC) &age_c_mlkem768_encaps,       2},
+	{"age_c_mlkem768_decaps",       (DL_FUNC) &age_c_mlkem768_decaps,       2},
+	{"age_c_mlkem768_accumulated",  (DL_FUNC) &age_c_mlkem768_accumulated,  1},
 	{NULL, NULL, 0}
 };
 

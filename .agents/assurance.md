@@ -64,6 +64,7 @@ One row per boundary the package crosses. An oracle knows the answer:
 | identity key file read                    | reference `age-keygen` key file decrypts reference ciphertext                               | tests/testthat/test-interop-fixtures.R                             |
 | identity key file line format (comments, blank lines, surrounding spaces and tabs, CRLF, comment-only files) | the same key given inline: its recipient and the plaintext it decrypts; a comment-only file must hold no identity | tests/testthat/test-identity.R, tests/testthat/test-validation.R |
 | identity key file write (`age_keygen`) | reference `age` decrypts with, and `age-keygen -y` reads, a key file agecrypt wrote | tests/testthat/test-interop-live.R |
+| ML-KEM-768 key generation, encapsulation, decapsulation (vendored mlkem-native, FIPS 203) | NIST ACVP FIPS 203 vectors (key generation, encapsulation, decapsulation of valid and modified ciphertexts, both key checks); C2SP CCTV strcmp, unlucky and modulus vectors; Go `crypto/mlkem` accumulated hashes over 100 and 10 000 seeded cases | tests/testthat/test-mlkem.R |
 | recipient derivation (`age_pubkey`) | `age-keygen -y` output: committed for the fixture key, live for fresh keys | tests/testthat/test-interop-fixtures.R, tests/testthat/test-interop-live.R |
 <!-- markdownlint-enable MD013 -->
 
@@ -97,5 +98,6 @@ One row per limit the package enforces. "Straddled by" is the test of
 | armor whitespace before BEGIN and after END (`AWHITEMAX`, 1024), as reference age 1.4.0 bounds it | bytes: leading counted per whole line without the CR of a CRLF; trailing after the END line's newline | tests/testthat/test-armor.R (leading 1023 and 1024 accepted, 1025 refused, LF and CRLF, one line and many; trailing 1023 accepted, 1024 and 1025 refused; character input at 1023 too); tests/testthat/test-interop-live.R compares the trailing edge, and from age 1.4.0 the leading one, with reference `age` |
 | armor read buffer (`IOABUFREADSIZE`, 8190) | raw armor bytes | tests/testthat/test-armor.R (END line straddling each read, LF and CRLF, intact and corrupted) |
 | armor decoded refill (170 lines, 8160 bytes) | decoded bytes | tests/testthat/test-armor.R (a STREAM chunk ending exactly on an 8160 multiple, then a bad line or truncation in the next refill, raw and file, #54; the edge itself, not one byte either side, since a chunk boundary one byte off the edge does not refill from bpeek()) |
+| ML-KEM-768 entry-point input sizes (seed 64, encapsulation key 1184, randomness 32, decapsulation key 2400, ciphertext 1088) | bytes | tests/testthat/test-binding-hardening.R (each at length - 1, length + 1 and 0, and as non-raw vectors, refused; the exact length accepted) |
 | in-memory stream table `MEMFD_MAX` (8)         | concurrent streams        | n/a: one operation at a time uses at most two slots; tests/testthat/test-binding-hardening.R checks slots are released on error |
 <!-- markdownlint-enable MD013 -->

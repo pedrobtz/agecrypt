@@ -43,6 +43,7 @@ The detailed agent documentation is indexed in
 - [Assurance](.agents/assurance.md)
 - [Release process](.agents/release-process.md)
 - [Vendoring agec](.agents/vendoring-agec.md)
+- [Vendoring mlkem-native](.agents/vendoring-mlkem.md)
 - [Architecture decisions](.agents/decisions/README.md)
 
 Treat these documents and [`inst/COPYRIGHTS`](inst/COPYRIGHTS) as sources of
@@ -79,6 +80,9 @@ Rscript tools/gen-interop-fixtures.R              # regenerate interop fixtures
 Rscript fuzz/gen-corpus.R                         # local fuzz corpus
 fuzz/build.sh                                     # fuzz targets, ASan+UBSan
 tools/update-vendored-agec.sh <ref> <full-sha>    # re-vendor agec
+tools/update-vendored-mlkem.sh <tag> <full-sha>   # re-vendor mlkem-native
+tools/verify-vendored-mlkem.sh                    # src/mlkem matches PROVENANCE
+tools/gen-mlkem-fixtures.sh                       # regenerate ML-KEM vectors
 ```
 
 Regenerate the committed interoperability fixtures only when intentionally
@@ -95,6 +99,9 @@ library core extracted from agec's CLI (`src/agec/agecore.c`). Raw-vector
 operations go through negative virtual file descriptors in `src/memio.c`;
 file operations stream real descriptors in 64 KiB chunks through
 `src/fileio.c`. `src/platform.c` replaces upstream's randomness.
+`src/mlkem768.c` builds the vendored mlkem-native as one object, configured
+by `src/mlkem_config.h`; for now only test-only `age_c_mlkem768_*` entry
+points call it.
 [architecture.md](.agents/architecture.md) has the details, the list of
 package-owned files and the Makevars layout.
 
@@ -136,7 +143,10 @@ package-owned files and the Makevars layout.
   skips without `age` on `PATH`, and the `platforms` job installs it and sets
   `AGECRYPT_INTEROP_LIVE=true` so it cannot skip there. Passphrase
   interoperability relies on the C2SP scrypt vectors, because the reference
-  CLI reads passphrases from a TTY.
+  CLI reads passphrases from a TTY. ML-KEM-768 is held to NIST's ACVP FIPS
+  203 vectors, the CCTV strcmp, unlucky and modulus vectors and Go's
+  accumulated hashes (`test-mlkem.R`); CCTV's ML-KEM keygen vectors predate
+  the final standard and are not used.
 - `tests/testthat/helper-age.R` provides `new_pair()` (a fresh identity and
   its recipient) and `read_vector()` (parses a CCTV-style fixture).
 - `test-binding-hardening.R` calls the registered native symbols directly:
@@ -186,3 +196,9 @@ opportunistically. Put upstreamable fixes on `fix/*` branches in
 changes in `inst/COPYRIGHTS`. The current snapshot is `vendor-2026-12-03.2`
 on SourceHut 1.0.0; the update procedure is in
 [vendoring-agec.md](.agents/vendoring-agec.md).
+
+`src/mlkem/` is mlkem-native v2.1.0 (Apache-2.0 OR ISC OR MIT), portable C
+and FIPS 202 only, vendored unmodified: `tools/verify-vendored-mlkem.sh`
+checks it against `src/mlkem/PROVENANCE`. Build options go in
+`src/mlkem_config.h`, fixes upstream. See
+[vendoring-mlkem.md](.agents/vendoring-mlkem.md).

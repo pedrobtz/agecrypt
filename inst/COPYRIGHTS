@@ -3,7 +3,8 @@ Original work (MIT)
 ================================================================================
 
 The R source and build glue in this package -- src/binding.c, src/init.c,
-src/memio.c, src/platform.c, src/platform.h, src/fileio.c, src/agec/agecore.c,
+src/memio.c, src/platform.c, src/platform.h, src/fileio.c, src/mlkem768.c,
+src/mlkem.h, src/mlkem_config.h, src/agec/agecore.c,
 src/agec/agecore.h, src/agec/agec.h, src/agec/memio.h, src/agec/fileio.h, and
 everything under R/ --
 are Copyright (c) 2026 Pedro Baltazar and licensed under the MIT licence, as
@@ -130,6 +131,35 @@ To update the vendored copy, see .agents/vendoring-agec.md.
 
 
 ================================================================================
+Vendored work: mlkem-native (Apache-2.0 OR ISC OR MIT)
+================================================================================
+
+src/mlkem/ holds the portable C sources of "mlkem-native", an implementation
+of the ML-KEM key encapsulation mechanism (FIPS 203), with its FIPS 202
+(SHA-3) code. They are copied unmodified; src/mlkem/PROVENANCE lists every
+file with its SHA-256, and tools/verify-vendored-mlkem.sh checks it.
+
+    Upstream:  https://github.com/pq-code-package/mlkem-native
+               tag v2.1.0, commit 4d69d6b0358e678e3a694ea1bb8404a41770f68e
+               (2026-11-26)
+
+Every file states "Copyright (c) The mlkem-native project authors" and
+"SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT". agecrypt uses them under
+the MIT licence. mlkem-native is a fork of the public-domain Kyber reference
+implementation (https://github.com/pq-crystals/kyber). Upstream's LICENSE
+file, with the full text of all three licences, is src/mlkem/LICENSE.
+
+Not vendored: the native backends (src/native/, src/fips202/native/), the
+assembly file mlkem_native_asm.S, upstream's default configuration
+mlkem_native_config.h, and everything outside upstream's mlkem/ directory.
+agecrypt's own src/mlkem_config.h configures the build (ML-KEM-768, symbol
+prefix agecrypt_mlkem768_, randomness from src/platform.c), and
+src/mlkem768.c compiles it as one translation unit.
+
+There are no local modifications. To update, see .agents/vendoring-mlkem.md.
+
+
+================================================================================
 Bundled test data
 ================================================================================
 
@@ -145,3 +175,16 @@ tests/testthat/fixtures/interop/ contains ciphertexts and a throwaway key
 generated locally with the reference age implementation
 (https://github.com/FiloSottile/age); they are original test fixtures for this
 package. See tests/testthat/fixtures/README.md.
+
+tests/testthat/fixtures/mlkem/ contains ML-KEM-768 test vectors:
+
+  * acvp-*.tsv: extracted from NIST's ACVP FIPS 203 vectors
+    (https://github.com/usnistgov/ACVP-Server, gen-val/json-files, commit
+    c719d09ba78c58c8a2083f0967c23fafb2e088bc), a work of the United States
+    government, not subject to copyright in the United States;
+  * cctv-*: copied unmodified from the C2SP CCTV ML-KEM vectors
+    (https://github.com/C2SP/CCTV/tree/main/ML-KEM, commit
+    f086168f404dd08d093929bc45e5c25cd1fb1a05), released under CC0 1.0.
+
+tools/gen-mlkem-fixtures.sh regenerates them; provenance is in
+tests/testthat/fixtures/README.md.

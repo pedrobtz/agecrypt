@@ -241,3 +241,41 @@ test_that("each failure reports its own cause, not a stale one", {
   # the same failure reports the same thing regardless of what preceded it
   expect_identical(m_decrypt, m_again)
 })
+
+test_that("the ML-KEM-768 entry points refuse bad types and lengths", {
+  # Each size at its length - 1 and + 1, empty, and as a non-raw vector of
+  # the right length: C checks type and length before RAW() or the library
+  # sees the input, and answers with a status, not an R error or a crash.
+  bad_for <- function(len) {
+    list(
+      NULL,
+      raw(0L),
+      raw(len - 1L),
+      raw(len + 1L),
+      integer(len),
+      rep("a", len),
+      NA
+    )
+  }
+  ok <- list(seed = raw(64L), m = raw(32L))
+  ek <- mlkem_keygen(ok$seed)[[2L]][[1L]]
+  dk <- mlkem_keygen(ok$seed)[[2L]][[2L]]
+  ct <- mlkem_encaps(ek, ok$m)[[2L]][[1L]]
+  refused <- function(res) {
+    expect_identical(res[[1L]], "internal")
+    expect_type(res[[2L]], "character")
+  }
+
+  for (b in bad_for(64L)) refused(mlkem_keygen(b))
+  for (b in bad_for(1184L)) refused(mlkem_encaps(b, ok$m))
+  for (b in bad_for(32L)) refused(mlkem_encaps(ek, b))
+  for (b in bad_for(2400L)) refused(mlkem_decaps(b, ct))
+  for (b in bad_for(1088L)) refused(mlkem_decaps(dk, b))
+  for (b in list(NULL, NA_integer_, -1L, c(1L, 2L), 1, "1")) {
+    refused(.Call(C_age_c_mlkem768_accumulated, b))
+  }
+
+  # the right inputs still work, and round-trip
+  expect_identical(mlkem_decaps(dk, ct)[[2L]], mlkem_encaps(ek, ok$m)[[2L]][[2L]])
+  expect_identical(.Call(C_age_c_mlkem768_accumulated, 0L)[[1L]], "")
+})

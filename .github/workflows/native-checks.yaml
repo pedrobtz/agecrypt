@@ -55,14 +55,16 @@ jobs:
     uses: pedrobtz/r-actions/.github/workflows/rchk.yml@v1
 
   # Report-only until the first run's findings are triaged. Findings in the
-  # vendored agec sources are listed but not gated on.
+  # vendored agec and mlkem-native sources are listed but not gated on.
   # `exclude` still analyses src/agec, armor reader included, and lists its
   # findings under their own heading; it only keeps them from gating. (`skip`
   # is the input that would stop the analysis.)
   analyzers:
     uses: pedrobtz/r-actions/.github/workflows/analyzers.yml@v1
     with:
-      exclude: src/agec
+      exclude: |
+        src/agec
+        src/mlkem
 
   # CRAN's rcnst, rlibro and vnu checks -- the "Additional issues" nothing
   # above reproduces.
