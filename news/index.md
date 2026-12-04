@@ -20,6 +20,13 @@
   key is parsed
   ([\#49](https://github.com/pedrobtz/agecrypt/issues/49)).
 
+- Growing an internal buffer that holds secret keys, key-file contents
+  or plaintext no longer leaves the old copy unscrubbed in freed memory.
+  This affected identities with more than four keys, key files over 4
+  KB, and in-memory encryption and decryption output. A failed key
+  generation also scrubs the partial key it drew
+  ([\#63](https://github.com/pedrobtz/agecrypt/issues/63)).
+
 ### Bug fixes
 
 - ASCII-armored ciphertext is now read as the age specification allows.

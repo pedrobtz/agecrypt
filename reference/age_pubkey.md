@@ -25,5 +25,5 @@ A character vector of `"age1..."` recipient strings, one per identity.
 ``` r
 id <- age_keygen()
 age_pubkey(id)
-#> [1] "age1esrttj4lswruatrz02tut3mvwwmnr27cvhha8f05uyrsqhfrmuyst0ekry"
+#> [1] "age1nj3ll04qhwsetdzkfmwyl3t5qqhljefyp8x0tueuevsqqtkz65vqwv9u63"
 ```
