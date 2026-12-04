@@ -32,3 +32,12 @@ jobs:
       # Every Suggests (askpass, testthat, withr) must degrade
       # cleanly when absent, as on CRAN's NOSUGGESTS flavor.
       nosuggests: true
+      # r-actions' default runners plus Windows R-devel, CRAN's flavour that
+      # nothing else here checks; it stands in for win-builder (#71). Full
+      # profile only: the quick profile uses `quick-runners`.
+      runners: >-
+        [{"os": "macos-latest", "r": "release"},
+         {"os": "windows-latest", "r": "release"},
+         {"os": "windows-latest", "r": "devel"},
+         {"os": "ubuntu-latest", "r": "release"},
+         {"os": "ubuntu-latest", "r": "oldrel-1"}]
