@@ -27,6 +27,12 @@
   generation also scrubs the partial key it drew
   ([\#63](https://github.com/pedrobtz/agecrypt/issues/63)).
 
+- An identity string that is neither a secret key nor an existing key
+  file is now reported by its position in `identities`, not quoted in
+  the error message. A post-quantum, lowercased or indented secret key
+  passed by mistake was printed in full
+  ([\#75](https://github.com/pedrobtz/agecrypt/issues/75)).
+
 ### Bug fixes
 
 - ASCII-armored ciphertext is now read as the age specification allows.
