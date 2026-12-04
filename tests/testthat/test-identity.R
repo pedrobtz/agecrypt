@@ -119,3 +119,37 @@ test_that("more identities than the key buffer's first allocation all work (#63)
     expect_identical(age_decrypt_raw(ct, identities = from_inline), as.raw(i))
   }
 })
+
+test_that("an unrecognised identity is reported by position, never echoed", {
+  # A string that is neither a key nor a file may still be a secret: a
+  # post-quantum key, a lowercased or indented one. The message must not
+  # carry it, or printing the error would expose the key.
+  kf <- withr::local_tempfile()
+  age_keygen(kf)
+  sk <- substring(
+    "AGE-SECRET-KEY-1QYQSZQGPQYQSZQGPQYQSZQGPQYQSZQGPQYQSZQGPQYQSZQGPQYQSZQGPQY",
+    17L
+  )
+  secrets <- c(
+    paste0("AGE-SECRET-KEY-PQ-1", sk),
+    tolower(paste0("AGE-SECRET-KEY-1", sk)),
+    paste0(" AGE-SECRET-KEY-1", sk)
+  )
+  for (s in secrets) {
+    for (ids in list(s, c(kf, s))) {
+      e <- expect_error(age_identity(ids), class = "age_error_identity")
+      shown <- paste(conditionMessage(e), format(conditionCall(e)))
+      expect_false(grepl(sk, shown, ignore.case = TRUE), info = s)
+      expect_match(
+        conditionMessage(e),
+        sprintf("`identities[[%d]]`", length(ids)),
+        fixed = TRUE,
+        info = s
+      )
+      expect_error(
+        age_decrypt_raw(as.raw(1), identities = ids),
+        class = "age_error_identity"
+      )
+    }
+  }
+})
