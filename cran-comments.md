@@ -1,3 +1,10 @@
+## Resubmission
+
+The pretest could not reach https://age-encryption.org/v1 (connection
+reset). DESCRIPTION, the package help page and README now link the
+version of the age specification the package implements, at its canonical
+address: https://c2sp.org/age@v1.0.0
+
 ## Submission notes
 
 This is an update of agecrypt 0.1.1 (published 2026-10-21) that fixes two
