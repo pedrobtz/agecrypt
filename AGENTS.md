@@ -16,6 +16,7 @@ Detailed agent documentation is indexed in
 
 - [Architecture](.agents/architecture.md)
 - [Package design](.agents/package-design.md)
+- [Roadmap](.agents/roadmap.md)
 - [Development conventions](.agents/conventions.md)
 - [Testing](.agents/testing.md)
 - [Assurance](.agents/assurance.md)
@@ -89,8 +90,10 @@ the Windows system header.
   paths, vectors, interoperability, and fuzzing as applicable.
 - Keep hard R dependencies at zero unless a documented design change justifies
   one.
-- SSH keys, plugins, hardware recipients, and post-quantum recipients require
-  native stanza support and are intentionally out of scope.
+- SSH keys, plugins, and hardware recipients require native stanza support
+  and are intentionally out of scope. Software post-quantum (`mlkem768x25519`)
+  recipients are planned natively for 0.2.0
+  ([ADR 003](.agents/decisions/003-post-quantum-recipients.md), accepted).
 
 See [`.agents/conventions.md`](.agents/conventions.md) and
 [`.agents/testing.md`](.agents/testing.md) for the detailed rules.

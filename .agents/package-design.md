@@ -123,6 +123,25 @@ unauthenticated ciphertext, and retryable storage problems.
 
 ## Planned work
 
+### Post-quantum recipients (v0.2.0)
+
+Decided in [ADR 003](decisions/003-post-quantum-recipients.md), with the
+stages in [roadmap.md](roadmap.md#v020-post-quantum-recipients). age's hybrid
+`mlkem768x25519` recipients come through the existing functions:
+
+- `recipients=` accepts `"age1pq1..."` strings alongside `"age1..."`.
+- `identities=` and `age_identity()` accept `"AGE-SECRET-KEY-PQ-1..."` inline
+  and in key files. `age_pubkey()` returns `"age1pq1..."` for them.
+- Encrypting to post-quantum and X25519 recipients in one call raises
+  `age_error_recipient`, as age refuses it.
+- `age_keygen()` gains `post_quantum = TRUE` as the default, matching age
+  1.4.0; `post_quantum = FALSE` gives X25519. Recipients grow to about 1,950
+  characters, and age before 1.3.0 cannot encrypt to them: a breaking change
+  in `NEWS.md`.
+- The documentation says which keys are post-quantum. No runtime warning is
+  printed for X25519, as in age's Go and Rust libraries.
+- The error classes and the secrecy rules are unchanged.
+
 ### R object helpers
 
 Encrypted R-object helpers should compose over the raw primitives so plaintext
@@ -159,7 +178,9 @@ useful.
 
 - SSH-key recipients, unless the C backend gains the required stanza and key
   parsing support.
-- Plugin, hardware, and post-quantum recipients.
+- Plugin and hardware recipients, including the post-quantum tag types
+  (`age1tagpq1`, `mlkem768p256tag`). Software post-quantum recipients are
+  planned instead (above).
 - Runtime CLI or automatic backend selection.
 - Standalone armor functions.
 - An `age_ciphertext` wrapper class.

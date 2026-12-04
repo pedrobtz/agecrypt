@@ -8,7 +8,8 @@ agents. This directory contains the detailed references linked from it.
 | Document | Read when |
 |---|---|
 | [architecture.md](architecture.md) | Changing the R/C boundary, I/O, identity storage, native build, or concurrency behavior |
-| [package-design.md](package-design.md) | Changing the public API, supported features, defaults, or roadmap |
+| [package-design.md](package-design.md) | Changing the public API, supported features, or defaults |
+| [roadmap.md](roadmap.md) | Planning or implementing the next version's stages |
 | [conventions.md](conventions.md) | Editing R or C code, documentation, build files, or vendored sources |
 | [testing.md](testing.md) | Adding coverage, regenerating fixtures, testing interoperability, or fuzzing |
 | [assurance.md](assurance.md) | Adding a boundary, long-lived object or limit, or closing an `assurance` gap |

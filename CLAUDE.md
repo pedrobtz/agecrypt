@@ -26,9 +26,10 @@ randomness from the operating system, and interoperates with the reference
 `age` implementation. Hard R dependencies are zero; `askpass` is optional and
 used only for secure interactive prompting.
 
-SSH keys, plugins, hardware recipients and post-quantum recipients require
-native stanza support and are intentionally out of scope. Do not add them as
-superficial R glue. The full out-of-scope list is in
+SSH keys, plugins and hardware recipients require native stanza support and
+are intentionally out of scope. Do not add them as superficial R glue.
+Software post-quantum (`mlkem768x25519`) recipients are planned natively for
+0.2.0 ([ADR 003](.agents/decisions/003-post-quantum-recipients.md), accepted). The full out-of-scope list is in
 [package-design.md](.agents/package-design.md#out-of-scope).
 
 The detailed agent documentation is indexed in
@@ -36,6 +37,7 @@ The detailed agent documentation is indexed in
 
 - [Architecture](.agents/architecture.md)
 - [Package design](.agents/package-design.md)
+- [Roadmap](.agents/roadmap.md)
 - [Development conventions](.agents/conventions.md)
 - [Testing](.agents/testing.md)
 - [Assurance](.agents/assurance.md)
@@ -53,16 +55,18 @@ Keep the package-specific facts in the two files consistent.
 
 ## Current state
 
-Verified 2026-12-03: 0.1.1 is on CRAN, published 2026-10-21, tagged `0.1.1`
-with a GitHub release. `main` carries `Version: 0.1.1.9000`. Planned but not built:
-encrypted R-object helpers, R connection streaming and an `age_version()`
-introspection function
+Verified 2026-12-04: 0.1.1 is on CRAN, published 2026-10-21, tagged `0.1.1`
+with a GitHub release. `main` carries `Version: 0.1.2`, ready to submit.
+Planned for 0.2.0: post-quantum recipients, staged in
+[roadmap.md](.agents/roadmap.md). Planned later: encrypted R-object helpers, R
+connection streaming and an `age_version()` introspection function
 ([package-design.md](.agents/package-design.md#planned-work)).
 
 ## Versions and dependents
 
 The current version's parent issue is
-[`#32`](https://github.com/pedrobtz/agecrypt/issues/32) for `v0.1.2`. Sibling
+[`#32`](https://github.com/pedrobtz/agecrypt/issues/32) for `v0.1.2`; the
+next is [`#81`](https://github.com/pedrobtz/agecrypt/issues/81) for `v0.2.0`. Sibling
 packages that depend on this one: none recorded.
 
 ## Commands
