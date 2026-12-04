@@ -22,8 +22,8 @@ encryption format.
     Upstream base:      https://git.sr.ht/~min/agec
                         commit 85ace80cc4137095ca204eba5e099be4e978d889
                         (git describe: 1.0.0-0-g85ace80, dated 2026-08-30)
-    Vendored snapshot:  https://github.com/pedrobtz/agec, tag vendor-2026-12-03.1
-                        commit 30331469bbdb9712ac5c15c71d6537a7fc078b3c -- the
+    Vendored snapshot:  https://github.com/pedrobtz/agec, tag vendor-2026-12-03.2
+                        commit 9deb8a1071abe08a3cb9b8328984c17750aa3b33 -- the
                         upstream base above plus the fixes marked
                         "[in snapshot]" below.
 
@@ -50,7 +50,7 @@ Local modifications to the vendored agec sources
 ------------------------------------------------
 
 These fall into two groups. The fixes marked [in snapshot] are committed in the
-vendored snapshot (tag vendor-2026-12-03.1); each lives on its own fix/* branch
+vendored snapshot (tag vendor-2026-12-03.2); each lives on its own fix/* branch
 of the agec fork and is upstreamable. The ones marked [package-only] are
 applied to src/agec/ in this package on top of that snapshot, and are marked
 with a comment at the site in the source.
@@ -75,6 +75,15 @@ with a comment at the site in the source.
         as the buffer size, after which bread() read up to 64 KiB past the
         8 KiB buffer. Bug fix (memory safety); upstream has it too
         (fix/bpeek-armor-error, agecrypt #54).
+      - [in snapshot] isarmor()/atrail()/awhite(): armor whitespace is
+        bounded as the reference implementation (age 1.4.0, armor.NewReader)
+        bounds it: before BEGIN only whole lines of whitespace, at most 1024
+        bytes counted without the CR of a CRLF; after END fewer than 1024
+        bytes; \v and \f are whitespace. Spaces before BEGIN on the same
+        line and exactly 1024 trailing bytes were accepted, \v and \f
+        refused. Deliberate divergence: Unicode spaces (U+00A0 and others),
+        which Go's bytes.TrimSpace skips, stay refused
+        (fix/armor-whitespace-reference, agecrypt #62).
   * src/agec/parse.c
       - [in snapshot] skipargbody(): check a stanza body line's length before
         storing the next character. Upstream wrote a 65th character one byte

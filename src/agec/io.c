@@ -12,13 +12,19 @@ const char armorlast[34]  = "-----END AGE ENCRYPTED FILE-----\n";
 /*
  * Armor layout limits, as the age spec and the reference implementation set
  * them: body lines hold at most ALINECOLS base64 characters, a line may end in
- * LF or CRLF, and up to AWHITEMAX bytes of whitespace may precede the
- * BEGIN line and follow the END line.
+ * LF or CRLF, and whitespace may surround the armor, as the reference
+ * implementation (age 1.4.0, armor.NewReader) bounds it: whole lines of it
+ * before the BEGIN line, at most AWHITEMAX bytes counted without the CR of a
+ * CRLF, and fewer than AWHITEMAX bytes after the END line. Whitespace is
+ * space, \t, \n, \v, \f and \r.
  */
 #define ALINECOLS 64
 #define AWHITEMAX 1024
-/* compile-time check: the probe (whitespace plus BEGIN line) fits the buffers */
-typedef char armorprobe_fits[(AWHITEMAX + sizeof(armorfirst) + 1 <= IOABUFREADSIZE &&
+/*
+ * compile-time check: the probe (whitespace plus BEGIN line) fits the buffers.
+ * Uncounted CRs let the whitespace span up to 2 * AWHITEMAX bytes.
+ */
+typedef char armorprobe_fits[(2 * AWHITEMAX + sizeof(armorfirst) + 1 <= IOABUFREADSIZE &&
 	IOABUFREADSIZE <= IOBUFSIZE) ? 1 : -1];
 
 static ssize awrite(Obuf *b, void *buf, usize nbytes);
@@ -135,7 +141,7 @@ static int
 isarmor(Ibuf *b)
 {
 	ssize nr;
-	usize i, hl, rest;
+	usize i, hl, rest, sol, ws;
 	int eof = 0;
 
 	nr = readall(b->fd, b->buf, IOABUFREADSIZE, &eof);
@@ -143,8 +149,23 @@ isarmor(Ibuf *b)
 		return -1;
 	b->size = nr;
 	b->eof = eof;
-	for(i = 0; i < (usize)nr && i < AWHITEMAX && awhite(b->buf[i]); i++)
-		;
+	/*
+	 * Skip whole lines of whitespace. `ws` counts them as the reference
+	 * does: each line without one CR before its LF, plus the LF. The BEGIN
+	 * line must start a line: whitespace before it on the same line is not
+	 * armor.
+	 */
+	sol = ws = 0;
+	for(i = 0; i < (usize)nr && awhite(b->buf[i]); i++) {
+		if(b->buf[i] == '\r' && i + 1 < (usize)nr && b->buf[i + 1] == '\n')
+			continue;
+		if(++ws > AWHITEMAX)            /* only grows by the line's LF */
+			return 0;
+		if(b->buf[i] == '\n')
+			sol = i + 1;
+	}
+	if(i != sol)
+		return 0;
 	hl = sizeof(armorfirst) - 2;            /* BEGIN line without its \n */
 	if((usize)nr - i < hl + 1 || memcmp(b->buf + i, armorfirst, hl) != 0)
 		return 0;
@@ -238,7 +259,8 @@ bread(Ibuf *b, void *buf, usize nbytes)
 static int
 awhite(uchar c)
 {
-	return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+	return c == ' ' || c == '\t' || c == '\r' || c == '\n' ||
+	       c == '\v' || c == '\f';
 }
 
 /* Refill the raw armor buffer. 1 if bytes are available, 0 at EOF, -1 error. */
@@ -298,7 +320,7 @@ aline(Ibuf *b, uchar *line, usize *len)
 	return r == 1 ? 1 : 2;
 }
 
-/* After the END line: at most AWHITEMAX whitespace bytes, then EOF. */
+/* After the END line: fewer than AWHITEMAX whitespace bytes, then EOF. */
 static int
 atrail(Ibuf *b)
 {
@@ -311,7 +333,7 @@ atrail(Ibuf *b)
 			return -1;
 		if(r == 0)
 			return 0;
-		if(!awhite(b->abuf[b->acur++]) || ++n > AWHITEMAX)
+		if(!awhite(b->abuf[b->acur++]) || ++n >= AWHITEMAX)
 			return -2;
 	}
 }

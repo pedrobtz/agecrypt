@@ -22,7 +22,7 @@ Environment overrides:
                          default: src/agec
 
 Example:
-  $0 vendor-2026-12-03.1 30331469bbdb9712ac5c15c71d6537a7fc078b3c
+  $0 vendor-2026-12-03.2 9deb8a1071abe08a3cb9b8328984c17750aa3b33
 EOF
 }
 

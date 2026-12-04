@@ -50,13 +50,10 @@ as_ciphertext_raw <- function(x) {
     if (length(x) == 0L || anyNA(x)) {
       age_abort("decrypt", "`x` must not be empty or contain NA")
     }
-    text <- paste(x, collapse = "\n")
-    # Armored input must end in a newline; readLines()/copy-paste often drop
-    # the final one, so restore it rather than fail on strict armor parsing.
-    if (!endsWith(text, "\n")) {
-      text <- paste0(text, "\n")
-    }
-    return(charToRaw(text))
+    # As is: the END line may end the input, so readLines() output needs no
+    # final newline, and appending one would count against the trailing
+    # whitespace limit (#62).
+    return(charToRaw(paste(x, collapse = "\n")))
   }
   age_abort("decrypt", "`x` must be a raw vector or a character scalar")
 }
