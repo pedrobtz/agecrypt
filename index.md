@@ -1,6 +1,6 @@
 # agecrypt
 
-An idiomatic R interface to the [**age**](https://age-encryption.org/v1)
+An idiomatic R interface to the [**age**](https://c2sp.org/age@v1.0.0)
 file encryption format. Encrypt and decrypt raw vectors, files, and
 strings — to public-key recipients or with a passphrase — with optional
 ASCII armor.
@@ -253,7 +253,7 @@ worker pool). Normal sequential use is unaffected.
 
 ## See also
 
-- The [age specification](https://age-encryption.org/v1)
+- The [age specification](https://c2sp.org/age@v1.0.0)
 - The reference [`age`](https://github.com/FiloSottile/age) CLI
 - [`awesome-age`](https://github.com/FiloSottile/awesome-age) — other
   implementations and tools
