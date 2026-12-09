@@ -140,6 +140,8 @@ One C-side allocation stores all identities held by the object.
 `src/platform.c` replaces upstream `unix/random.c`:
 
 - Unix and macOS use `getentropy()` or `arc4random_buf()`.
+- mlkem-native draws its randomness through the same `randombuf()`
+  (`src/mlkem_config.h`).
 - Windows uses `BCryptGenRandom()` and links `-lbcrypt`.
 
 It also holds `wiperealloc()`, which grows a buffer by allocating, copying,
@@ -161,6 +163,7 @@ The package-owned native files are:
 - `src/memio.c`
 - `src/platform.c`
 - `src/fileio.c`
+- `src/mlkem768.c`, `src/mlkem.h`, `src/mlkem_config.h`
 - `src/agec/agecore.c`
 - `src/agec/agecore.h`
 - `src/agec/agec.h`
@@ -171,9 +174,18 @@ Most other files under `src/agec/`, including `src/agec/crypto/`, are vendored.
 See [vendoring-agec.md](vendoring-agec.md) and
 [`inst/COPYRIGHTS`](../inst/COPYRIGHTS) for exact provenance and modifications.
 
+Everything under `src/mlkem/` is vendored from mlkem-native, unmodified: the
+ML-KEM-768 backend of the planned post-quantum recipients (ADR 003).
+`src/mlkem768.c` compiles it as one object, configured by
+`src/mlkem_config.h`; the rest of the package includes `src/mlkem.h`. Its
+only entry points today are the test-only `age_c_mlkem768_*` in
+`src/binding.c`, which take and return key material as raw vectors and are
+called by no R function. See [vendoring-mlkem.md](vendoring-mlkem.md).
+
 `src/Makevars` and `src/Makevars.win` list compiled objects explicitly. Both
 use `-iquote`, rather than `-I`, so agec's quoted `io.h` does not shadow the
-Windows system `<io.h>`.
+Windows system `<io.h>`. `-iquote .` lets mlkem-native find the package's
+`src/mlkem_config.h` by name.
 
 Both also define a `clean` target over `$(OBJECTS)`. `R CMD build` only globs
 `src/*.o` itself, so without that target the objects compiled into `src/agec/`

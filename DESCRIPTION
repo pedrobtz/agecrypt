@@ -14,7 +14,9 @@ Authors@R: c(
     person("Loup", "Vaillant", role = "ctb",
            comment = "'Monocypher', source of src/agec/crypto/chacha20poly1305.c and curve25519.c"),
     person("Andrew", "Moon", role = "ctb",
-           comment = "'scrypt-jane', source of src/agec/crypto/scrypt.c")
+           comment = "'scrypt-jane', source of src/agec/crypto/scrypt.c"),
+    person("The mlkem-native project authors", role = c("ctb", "cph"),
+           comment = "Authors of the vendored 'mlkem-native' C library, src/mlkem/")
   )
 Description: An idiomatic R interface to the 'age' file encryption format
     (<https://c2sp.org/age@v1.0.0>), backed by a vendored
@@ -26,6 +28,7 @@ Description: An idiomatic R interface to the 'age' file encryption format
 Depends:
     R (>= 3.5.0)
 License: MIT + file LICENSE
+Copyright: See file inst/COPYRIGHTS.
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests:

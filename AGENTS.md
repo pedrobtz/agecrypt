@@ -22,6 +22,7 @@ Detailed agent documentation is indexed in
 - [Assurance](.agents/assurance.md)
 - [Release process](.agents/release-process.md)
 - [Vendoring agec](.agents/vendoring-agec.md)
+- [Vendoring mlkem-native](.agents/vendoring-mlkem.md)
 - [Architecture decisions](.agents/decisions/README.md)
 
 Treat these documents and [`inst/COPYRIGHTS`](inst/COPYRIGHTS) as sources of
@@ -77,9 +78,20 @@ Follow [`.agents/vendoring-agec.md`](.agents/vendoring-agec.md) for updates:
 tools/update-vendored-agec.sh <ref> <full-sha>
 ```
 
+`src/mlkem/` is mlkem-native (Apache-2.0 OR ISC OR MIT), vendored unmodified
+for the planned post-quantum recipients: never edit it. Its build options live
+in the package's `src/mlkem_config.h`. Follow
+[`.agents/vendoring-mlkem.md`](.agents/vendoring-mlkem.md) for updates:
+
+```sh
+tools/update-vendored-mlkem.sh <tag> <full-sha>
+tools/verify-vendored-mlkem.sh
+```
+
 `src/Makevars` and `src/Makevars.win` list objects explicitly. Update both when
 compiled files change, and preserve `-iquote` so agec's `io.h` does not shadow
-the Windows system header.
+the Windows system header; `-iquote .` is how mlkem-native finds
+`src/mlkem_config.h`.
 
 ## Working expectations
 

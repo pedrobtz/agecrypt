@@ -38,6 +38,7 @@ Other contributors:
   \item Pascal S. de Kloe (Public-domain bech32 code, src/agec/bech32.c) [contributor]
   \item Loup Vaillant ('Monocypher', source of src/agec/crypto/chacha20poly1305.c and curve25519.c) [contributor]
   \item Andrew Moon ('scrypt-jane', source of src/agec/crypto/scrypt.c) [contributor]
+  \item The mlkem-native project authors (Authors of the vendored 'mlkem-native' C library, src/mlkem/) [contributor, copyright holder]
 }
 
 }

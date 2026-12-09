@@ -28,6 +28,7 @@
 #include "memio.h"
 #include "fileio.h"
 #include "platform.h"
+#include "mlkem.h"
 
 /* O_BINARY suppresses CRLF/Ctrl-Z translation when reading ciphertext on
    Windows; it does not exist on POSIX, where file I/O is already binary. */
@@ -1100,4 +1101,120 @@ age_c_decrypt_path_passphrase(SEXP inpath, SEXP outpath, SEXP pass, SEXP overwri
 	return run_file_transform(CHAR(STRING_ELT(inpath, 0)),
 			CHAR(STRING_ELT(outpath, 0)),
 			0, 1, Rf_asLogical(overwrite) == 1, tf_decrypt_pass, &ctx, "decrypt");
+}
+
+/* ---- ML-KEM-768 (src/mlkem768.c), for known-answer tests only ---- */
+
+/*
+ * These entry points exist so the test suite can hold the vendored
+ * mlkem-native to the C2SP CCTV vectors. No R function calls them, and they
+ * hand key material to R as raw vectors, which the user-facing API never
+ * does: they take deterministic seeds from the vectors, not secrets.
+ *
+ * Inputs are checked here, type and length, before anything is allocated,
+ * so that a direct .Call() with bad input gets a classed error instead of
+ * an R error from RAW() or an out-of-bounds read in the library.
+ */
+
+static int
+is_raw_len(SEXP x, R_xlen_t len)
+{
+	return TYPEOF(x) == RAWSXP && XLENGTH(x) == len;
+}
+
+SEXP
+age_c_mlkem768_keygen(SEXP seed)
+{
+	SEXP ek, dk, out;
+	int rc;
+
+	eclear();
+	if(!is_raw_len(seed, 2 * MLKEM_SYMBYTES))
+		return result_err("internal", "seed must be a 64-byte raw vector (d || z)");
+	ek = PROTECT(Rf_allocVector(RAWSXP, MLKEM768_PUBLICKEYBYTES));
+	dk = PROTECT(Rf_allocVector(RAWSXP, MLKEM768_SECRETKEYBYTES));
+	rc = agecrypt_mlkem768_keypair_derand(RAW(ek), RAW(dk), RAW(seed));
+	if(rc != 0) {
+		UNPROTECT(2);
+		return result_err("internal", "ML-KEM-768 key generation failed");
+	}
+	out = PROTECT(Rf_allocVector(VECSXP, 2));
+	SET_VECTOR_ELT(out, 0, ek);
+	SET_VECTOR_ELT(out, 1, dk);
+	out = result_ok(out);
+	UNPROTECT(3);
+	return out;
+}
+
+SEXP
+age_c_mlkem768_encaps(SEXP ek, SEXP m)
+{
+	SEXP ct, ss, out;
+	int rc;
+
+	eclear();
+	if(!is_raw_len(ek, MLKEM768_PUBLICKEYBYTES))
+		return result_err("internal", "encapsulation key must be a 1184-byte raw vector");
+	if(!is_raw_len(m, MLKEM_SYMBYTES))
+		return result_err("internal", "randomness must be a 32-byte raw vector");
+	ct = PROTECT(Rf_allocVector(RAWSXP, MLKEM768_CIPHERTEXTBYTES));
+	ss = PROTECT(Rf_allocVector(RAWSXP, MLKEM_BYTES));
+	rc = agecrypt_mlkem768_enc_derand(RAW(ct), RAW(ss), RAW(ek), RAW(m));
+	if(rc != 0) {
+		UNPROTECT(2);
+		if(rc == MLK_ERR_INVALID_PK)
+			return result_err("recipient", "invalid ML-KEM-768 encapsulation key");
+		return result_err("internal", "ML-KEM-768 encapsulation failed");
+	}
+	out = PROTECT(Rf_allocVector(VECSXP, 2));
+	SET_VECTOR_ELT(out, 0, ct);
+	SET_VECTOR_ELT(out, 1, ss);
+	out = result_ok(out);
+	UNPROTECT(3);
+	return out;
+}
+
+SEXP
+age_c_mlkem768_decaps(SEXP dk, SEXP ct)
+{
+	SEXP ss;
+	int rc;
+
+	eclear();
+	if(!is_raw_len(dk, MLKEM768_SECRETKEYBYTES))
+		return result_err("internal", "decapsulation key must be a 2400-byte raw vector");
+	if(!is_raw_len(ct, MLKEM768_CIPHERTEXTBYTES))
+		return result_err("internal", "ciphertext must be a 1088-byte raw vector");
+	ss = PROTECT(Rf_allocVector(RAWSXP, MLKEM_BYTES));
+	rc = agecrypt_mlkem768_dec(RAW(ss), RAW(ct), RAW(dk));
+	if(rc != 0) {
+		UNPROTECT(1);
+		if(rc == MLK_ERR_INVALID_SK)
+			return result_err("identity", "invalid ML-KEM-768 decapsulation key");
+		return result_err("internal", "ML-KEM-768 decapsulation failed");
+	}
+	ss = result_ok(ss);
+	UNPROTECT(1);
+	return ss;
+}
+
+SEXP
+age_c_mlkem768_accumulated(SEXP n)
+{
+	SEXP out;
+	int count;
+
+	eclear();
+	if(TYPEOF(n) != INTSXP || XLENGTH(n) != 1 || INTEGER(n)[0] == NA_INTEGER ||
+	   INTEGER(n)[0] < 0)
+		return result_err("internal", "n must be one non-negative integer");
+	count = INTEGER(n)[0];
+	out = PROTECT(Rf_allocVector(RAWSXP, 32));
+	if(agecrypt_mlkem768_accumulated(count, RAW(out)) != 0) {
+		UNPROTECT(1);
+		return result_err("internal", "ML-KEM-768 accumulated test failed");
+	}
+	out = result_ok(out);
+	UNPROTECT(1);
+	return out;
 }
