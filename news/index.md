@@ -2,6 +2,8 @@
 
 ## agecrypt 0.1.2
 
+CRAN release: 2026-12-07
+
 ### Security
 
 - Decrypting a malformed or truncated ASCII-armored file no longer

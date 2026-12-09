@@ -24,6 +24,9 @@
 - **Andrew Moon**. Contributor.  
   'scrypt-jane', source of src/agec/crypto/scrypt.c
 
+- **The mlkem-native project authors**. Contributor, copyright holder.  
+  Authors of the vendored 'mlkem-native' C library, src/mlkem/
+
 ## Citation
 
 Source:

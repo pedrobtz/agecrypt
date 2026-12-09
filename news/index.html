@@ -33,7 +33,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.2" id="agecrypt-012">agecrypt 0.1.2<a class="anchor" aria-label="anchor" href="#agecrypt-012"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.1.2" id="agecrypt-012">agecrypt 0.1.2<a class="anchor" aria-label="anchor" href="#agecrypt-012"></a></h2><p class="text-muted">CRAN release: 2026-12-07</p>
 <div class="section level3">
 <h3 id="security-0-1-2">Security<a class="anchor" aria-label="anchor" href="#security-0-1-2"></a></h3>
 <ul><li><p>Decrypting a malformed or truncated ASCII-armored file no longer crashes R. When an armor error fell just after an internal buffer refill, the reader copied past the end of its buffer, and the file functions could leave part of the plaintext in a temporary file beside the output. 0.1.1 is affected too. Such input now fails with an <code>age_error_decrypt</code> and delivers nothing (<a href="https://github.com/pedrobtz/agecrypt/issues/54" class="external-link">#54</a>).</p></li>

@@ -43,3 +43,7 @@ Other contributors:
 
 - Andrew Moon ('scrypt-jane', source of src/agec/crypto/scrypt.c)
   \[contributor\]
+
+- The mlkem-native project authors (Authors of the vendored
+  'mlkem-native' C library, src/mlkem/) \[contributor, copyright
+  holder\]
