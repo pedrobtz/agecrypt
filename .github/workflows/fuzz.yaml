@@ -26,6 +26,8 @@ permissions: read-all
 jobs:
   fuzz:
     runs-on: ubuntu-latest
+    # Two targets: 120 s each on a pull request, 900 s each on the schedule.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 90 || 20 }}
     env:
       SECS: ${{ github.event.inputs.seconds || (github.event_name == 'schedule' && '900' || '120') }}
     steps:
