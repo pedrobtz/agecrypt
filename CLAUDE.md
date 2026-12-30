@@ -169,7 +169,10 @@ package-owned files and the Makevars layout.
 - Both callers pass `profile: auto`: quick on pull requests, full with the
   `full-ci` label, on the weekly Saturday schedule and on dispatch. They have
   no `push:` trigger. ASan and valgrind run only in the full profile, so a
-  native change takes `full-ci`.
+  native change takes `full-ci`. gctorture is the exception: every pull
+  request, `full-ci` included, runs its wide quick step under a 10-minute
+  budget, and step 100 runs weekly and on dispatch, with one `gctorture`
+  issue while the schedule is red.
 - `platforms.yaml` calls r-actions' `platforms.yml` on Ubuntu only; its
   `tools/ci/platform.sh` installs reference `age` and runs
   `test-interop-live.R`. `alloc-failure.yaml` calls `alloc-failure.yml`
