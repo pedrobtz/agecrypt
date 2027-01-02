@@ -32,13 +32,13 @@
 Source:
 [`DESCRIPTION`](https://github.com/pedrobtz/agecrypt/blob/main/DESCRIPTION)
 
-Baltazar P (2026). *agecrypt: File Encryption with the 'age' Format*. R
+Baltazar P (2027). *agecrypt: File Encryption with the 'age' Format*. R
 package version 0.1.2, <https://github.com/pedrobtz/agecrypt>.
 
     @Manual{,
       title = {agecrypt: File Encryption with the 'age' Format},
       author = {Pedro Baltazar},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.1.2},
       url = {https://github.com/pedrobtz/agecrypt},
     }

@@ -34,7 +34,7 @@ the secret is never printed.
 id <- age_keygen()
 id
 #> <age_identity>
-#>   public key: age1a40x7d2wdccgcg3suhkyy9ju5nje5sauczgghmurrmp9r0zl3a2skrrx75 
+#>   public key: age1akmvh67qrev4ljwd9nwrt6c2u9wfz0amaqfsqe6d5tc6fwayxagq405zjg 
 age_pubkey(id)
-#> [1] "age1a40x7d2wdccgcg3suhkyy9ju5nje5sauczgghmurrmp9r0zl3a2skrrx75"
+#> [1] "age1akmvh67qrev4ljwd9nwrt6c2u9wfz0amaqfsqe6d5tc6fwayxagq405zjg"
 ```
